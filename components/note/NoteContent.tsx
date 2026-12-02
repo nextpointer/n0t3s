@@ -1,26 +1,32 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, memo, useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
-import { OverType } from "overtype";
+import { OverType, markdownActions } from "overtype";
 import {
   syncEditorToContentAtom,
   contentAtom,
   toolbarEnabledAtom,
   previewColorsAtom,
   editorFontSizeAtom,
+  editorFontFamilyAtom,
   viewModeAtom,
   aiEnabledAtom,
   checkUnsavedAtom,
   spellCheckAtom,
   type ViewMode,
+  type EditorFontFamily,
 } from "@/store/noteAtom";
 import { shikiPool } from "@/lib/shiki-worker-pool";
 import { normalizeLang } from "@/lib/shiki-langs";
 import { installTagSyntax } from "@/lib/tag-syntax";
+import { createNote, getNotes } from "@/lib/storage";
+import { transitionPush } from "@/lib/view-transition";
 import { useTheme } from "next-themes";
 import { EditorToolbar, type ToolbarEditor } from "./EditorToolbar";
 import { TagAutocomplete } from "./TagAutocomplete";
+import { WikiLinkAutocomplete } from "./WikiLinkAutocomplete";
 import { registerNoteEditor } from "@/lib/editor-registry";
 import { rememberEditorSelection, captureEditorSelection, applyToSelection, applyReplacementToEditor, type EditorSelection } from "@/lib/ai-selection";
 import { UseAIActions } from "@/hooks/useAIActions";
@@ -172,6 +178,38 @@ function stampTaskIndices(preview: HTMLElement) {
   });
 }
 
+function enhancePreviewWikiLinks(preview: HTMLElement) {
+  const walker = document.createTreeWalker(preview, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode as Text;
+    if (n.nodeValue && /\[\[[^\]]+\]\]/.test(n.nodeValue)) textNodes.push(n);
+  }
+  for (const node of textNodes) {
+    const parentEl = node.parentElement;
+    if (parentEl?.closest("code, pre, a, textarea")) continue;
+    const text = node.nodeValue || "";
+    const re = /\[\[([^\]]+)\]\]/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    const frag = document.createDocumentFragment();
+    while ((m = re.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const a = document.createElement("a");
+      a.href = "#";
+      a.className = "wiki-link";
+      a.dataset.wikiLink = (m[1] || "").trim();
+      a.textContent = m[0];
+      a.title = `Open note: ${(m[1] || "").trim()}`;
+      frag.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    if (last === 0) continue;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode?.replaceChild(frag, node);
+  }
+}
+
 /**
  * Toggle the checkbox on the caret's task line, in place.
  *
@@ -277,6 +315,19 @@ function insertAtCaret(textarea: HTMLTextAreaElement, text: string): boolean {
  * read-only rendering rather than black-on-black. Headings, strong, em, links,
  * code and quotes each keep their own editor colour.
  */
+function editorFontConfig(family: EditorFontFamily) {
+  if (family === "sans") {
+    return {
+      fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
+      proportional: true,
+    };
+  }
+  return {
+    fontFamily: "'Jetbrains Mono', 'Space Mono', monospace",
+    proportional: false,
+  };
+}
+
 function readEditorColors(withPreviewColor: boolean): {
   colors: Record<string, string>;
   previewColors: Record<string, string>;
@@ -342,10 +393,12 @@ function readEditorColors(withPreviewColor: boolean): {
 
 export const NoteContent = memo(
   function NoteContent({ initialContent }: NoteContentProps) {
+    const router = useRouter();
     const { resolvedTheme } = useTheme();
     const toolbarEnabled = useAtomValue(toolbarEnabledAtom);
     const previewColorsOn = useAtomValue(previewColorsAtom);
     const fontSize = useAtomValue(editorFontSizeAtom);
+    const fontFamily = useAtomValue(editorFontFamilyAtom);
     const spellCheck = useAtomValue(spellCheckAtom);
 
     // Read by the init effect without becoming one of its dependencies, so
@@ -354,6 +407,8 @@ export const NoteContent = memo(
     previewColorsRef.current = previewColorsOn;
     const fontSizeRef = useRef(fontSize);
     fontSizeRef.current = fontSize;
+    const fontFamilyRef = useRef(fontFamily);
+    fontFamilyRef.current = fontFamily;
     const spellCheckRef = useRef(spellCheck);
     spellCheckRef.current = spellCheck;
 
@@ -426,6 +481,41 @@ export const NoteContent = memo(
     const ctxMenuRef = useRef<HTMLDivElement>(null);
 
     const closeCtxMenu = useCallback(() => setCtxMenu({ open: false }), []);
+
+    const handleWikiLink = useCallback(async (rawTitle: string) => {
+      const title = rawTitle.trim().replace(/\s+/g, " ");
+      if (!title) return;
+      try {
+        const notes = await getNotes();
+        const existing = notes.find((n) => (n.title || "").trim().toLowerCase() === title.toLowerCase());
+        if (existing) {
+          transitionPush(router, `/note/${existing.id}`);
+          return;
+        }
+        const note = await createNote(title);
+        transitionPush(router, `/note/${note.id}`);
+      } catch {
+        // noop
+      }
+    }, [router]);
+    const wikiLinkHandlerRef = useRef(handleWikiLink);
+    wikiLinkHandlerRef.current = handleWikiLink;
+
+    useEffect(() => {
+      const host = wrapperRef.current;
+      if (!host) return;
+      const onClick = (e: MouseEvent) => {
+        const target = e.target as HTMLElement | null;
+        const a = target?.closest?.("a[data-wiki-link]") as HTMLAnchorElement | null;
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const title = a.dataset.wikiLink || "";
+        if (title) void wikiLinkHandlerRef.current(title);
+      };
+      host.addEventListener("click", onClick);
+      return () => host.removeEventListener("click", onClick);
+    }, []);
 
     useLayoutEffect(() => {
       if (!ctxMenu.open || ctxMenu.anchor !== "pointer") return;
@@ -519,7 +609,6 @@ export const NoteContent = memo(
       const host = wrapperRef.current;
       if (!host) return;
       const onContextMenu = (e: MouseEvent) => {
-        if (!aiEnabled) return; // AI off => normal browser menu
         const sel = captureEditorSelection();
         if (!sel || !sel.text.trim()) return; // no selection => browser menu
         e.preventDefault();
@@ -558,7 +647,7 @@ export const NoteContent = memo(
       return () => host.removeEventListener("paste", onPaste, true);
     }, []);
 
-    // Track selection for AI targeting; on phone, surface the selection menu.
+    // Track selection for AI/link targeting; on phone, surface the selection menu.
     useEffect(() => {
       let phoneTimer: number | undefined;
       const onSelectionChange = () => {
@@ -567,7 +656,7 @@ export const NoteContent = memo(
         if (ta && (document.activeElement === ta || ta.selectionStart !== ta.selectionEnd)) {
           rememberEditorSelection();
         }
-        if (!isPhone || !aiEnabled) return;
+        if (!isPhone) return;
         if (phoneTimer) window.clearTimeout(phoneTimer);
         phoneTimer = window.setTimeout(() => {
           const active = document.activeElement as HTMLElement | null;
@@ -594,7 +683,7 @@ export const NoteContent = memo(
         if (phoneTimer) window.clearTimeout(phoneTimer);
         document.removeEventListener("selectionchange", onSelectionChange);
       };
-    }, [isPhone, aiEnabled]);
+    }, [isPhone]);
 
     const debouncedSync = useCallback(
       (content: string) => {
@@ -696,7 +785,7 @@ export const NoteContent = memo(
       instance.setTheme({ name: "minimal-hierarchy", colors, previewColors });
     }, [previewColorsOn]);
 
-    // Font size is applied through reinit so OverType regenerates the
+    // Font size/family are applied through reinit so OverType regenerates the
     // <=640px media rule as well as the desktop metrics. Debounced, because
     // dragging a slider would otherwise rebuild on every frame — but short,
     // since a long tail reflows the text after the reader has moved on.
@@ -704,6 +793,7 @@ export const NoteContent = memo(
       const instance = editorRef.current;
       if (!instance) return;
       const size = fontSize;
+      const fontCfg = editorFontConfig(fontFamily);
       const id = setTimeout(() => {
         const ta = instance.textarea as HTMLTextAreaElement | undefined;
         // The reflow moves the text out from under the caret, so keep the
@@ -717,6 +807,8 @@ export const NoteContent = memo(
         instance.reinit({
           fontSize: `${size}px`,
           mobile: { fontSize: `${Math.max(12, size - 3)}px`, lineHeight: 1.5 },
+          fontFamily: fontCfg.fontFamily,
+          proportional: fontCfg.proportional,
         });
         if (instance.textarea) (instance.textarea as HTMLTextAreaElement).spellcheck = spellCheckRef.current;
 
@@ -732,7 +824,7 @@ export const NoteContent = memo(
         }
       }, 120);
       return () => clearTimeout(id);
-    }, [fontSize]);
+    }, [fontSize, fontFamily]);
 
     // Apply spellcheck to the live editor textarea without rebuilding.
     useEffect(() => {
@@ -967,6 +1059,7 @@ export const NoteContent = memo(
         if (!containerRef.current) return;
 
         const { colors, previewColors } = readEditorColors(previewColorsRef.current);
+        const fontCfg = editorFontConfig(fontFamilyRef.current);
         const [editorInstance] = OverType.init(containerRef.current, {
           value: currentContent,
           onChange: (v: string) => handleChangeRef.current(v),
@@ -979,11 +1072,24 @@ export const NoteContent = memo(
           fontSize: `${fontSizeRef.current}px`,
           lineHeight: 1.7,
           mobile: { fontSize: `${Math.max(12, fontSizeRef.current - 3)}px`, lineHeight: 1.5 },
+          fontFamily: fontCfg.fontFamily,
+          proportional: fontCfg.proportional,
           theme: { name: "minimal-hierarchy", colors, previewColors },
           smartLists: true,
           spellcheck: spellCheckRef.current,
+          linkPaste: true,
+          linkActions: [
+            {
+              pattern: /\[\[([^\]]+)\]\]/g,
+              label: (match: RegExpMatchArray) => `Open note: ${match[1]}`,
+              onClick: (match: RegExpMatchArray) => { void wikiLinkHandlerRef.current(match[1] || ""); },
+            },
+          ],
           onRender: (previewEl: HTMLElement, mode: string) => {
-            if (mode === "preview") stampTaskIndices(previewEl);
+            if (mode === "preview") {
+              stampTaskIndices(previewEl);
+              enhancePreviewWikiLinks(previewEl);
+            }
           },
         });
 
@@ -1180,13 +1286,14 @@ export const NoteContent = memo(
           style={{
             width: "100%",
             height: "100%",
-            fontFamily: "'Jetbrains Mono', 'Space Mono', monospace",
-            fontWeight: "800",
+            fontFamily: editorFontConfig(fontFamily).fontFamily,
+            fontWeight: fontFamily === "mono" ? "800" : "400",
           }}
         />
         {/* #tag completion; anchored to this wrapper so the popover keeps
             position when the page around it scrolls. */}
         <TagAutocomplete editor={editor} viewMode={viewMode} anchor={wrapperRef} />
+        <WikiLinkAutocomplete editor={editor} viewMode={viewMode} anchor={wrapperRef} />
         {ctxMenu.open && (
           <div
             ref={ctxMenuRef}
@@ -1282,7 +1389,32 @@ export const NoteContent = memo(
                           <SolarIcon icon="selectAll" className={icon} />
                           <span>Select all</span>
                         </button>
-                        {([
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={item}
+                          onClick={() => {
+                            const ta = editorRef.current?.textarea as HTMLTextAreaElement | undefined;
+                            if (!ta) { closeCtxMenu(); return; }
+                            try {
+                              ta.focus();
+                              const start = ctxMenu.sel.start ?? ta.selectionStart ?? 0;
+                              const end = ctxMenu.sel.end ?? ta.selectionEnd ?? start;
+                              ta.setSelectionRange(start, end);
+                              // Prefer markdown-actions insertLink; fallback to performAction.
+                              const ma = markdownActions as unknown as { insertLink?: (ta: HTMLTextAreaElement) => void };
+                              if (ma?.insertLink) ma.insertLink(ta);
+                              else editorRef.current?.performAction?.("insertLink");
+                            } catch {
+                              try { editorRef.current?.performAction?.("insertLink"); } catch {}
+                            }
+                            closeCtxMenu();
+                          }}
+                        >
+                          <SolarIcon icon="link" className={icon} />
+                          <span>Add link</span>
+                        </button>
+                        {aiEnabled && ([
                           ["summarize", "Summarize", "summarize"],
                           ["rewrite", "Rewrite", "rewrite"],
                           ["grammar", "Fix grammar", "grammar"],
@@ -1298,15 +1430,17 @@ export const NoteContent = memo(
                             <span>{label}</span>
                           </button>
                         ))}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className={item}
-                          onClick={() => setCtxMenu((m) => (m.open ? { ...m, prompting: true } : m))}
-                        >
-                          <SolarIcon icon="prompt" className={icon} />
-                          <span>Prompt</span>
-                        </button>
+                        {aiEnabled && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className={item}
+                            onClick={() => setCtxMenu((m) => (m.open ? { ...m, prompting: true } : m))}
+                          >
+                            <SolarIcon icon="prompt" className={icon} />
+                            <span>Prompt</span>
+                          </button>
+                        )}
                       </>
                     );
                   })()}

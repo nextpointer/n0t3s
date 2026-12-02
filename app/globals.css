@@ -424,6 +424,22 @@
         background: var(--background);
     }
 
+    .note-editor-container .overtype-preview a.wiki-link {
+      color: color-mix(in srgb, var(--primary) 85%, var(--foreground));
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      text-underline-offset: 2px;
+      cursor: pointer;
+      border-radius: 0.2rem;
+      padding: 0 0.1em;
+    }
+    .note-editor-container .overtype-preview a.wiki-link:hover {
+      text-decoration-style: solid;
+      text-decoration-color: color-mix(in srgb, var(--primary) 70%, transparent);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+
     .note-editor-container .overtype-container[data-mode="preview"] .overtype-preview li.task-list:has(input:checked) {
         opacity: 0.55;
         /* OverType's stylesheet resets text-decoration with !important. */
@@ -661,6 +677,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-ai-fade { animation: none; }
+}
+
+/* Prevent OverType link-action tooltip from flashing at top-left before Floating UI positions it. */
+.overtype-container .overtype-link-tooltip.visible:not([style*="left"]) {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 /* View transition animations removed: navigation is immediate to avoid jank. */
