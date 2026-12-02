@@ -149,7 +149,7 @@ export const ExportDialog = memo(function ExportDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[360px] gap-3 p-5">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-[360px] gap-3 p-5">
         <DialogHeader className="space-y-1 pb-1">
           <DialogTitle className="text-base font-medium text-left">Export as</DialogTitle>
         </DialogHeader>

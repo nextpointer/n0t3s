@@ -285,7 +285,7 @@ export const EditorToolbar = memo(function EditorToolbar({
             <CurrentIcon className="size-[15px]" />
           </Button>
           <Dialog open={viewPickerOpen} onOpenChange={setViewPickerOpen}>
-            <DialogContent className="max-w-[calc(100%-2rem)] rounded-2xl p-4 sm:max-w-xs">
+            <DialogContent aria-describedby={undefined} className="max-w-[calc(100%-2rem)] rounded-2xl p-4 sm:max-w-xs">
               <DialogHeader className="pb-1">
                 <DialogTitle className="text-center text-base">View mode</DialogTitle>
               </DialogHeader>

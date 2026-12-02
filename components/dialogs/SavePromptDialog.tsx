@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -53,9 +54,9 @@ export const SavePromptDialog = memo(function SavePromptDialog({ save }: SavePro
         <DialogHeader>
           <DialogTitle>Unsaved Changes</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
+        <DialogDescription>
           You have unsaved changes. Do you want to save before leaving?
-        </p>
+        </DialogDescription>
         <DialogFooter className="mt-4">
           <Button
             variant="outline"
