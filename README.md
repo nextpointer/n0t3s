@@ -20,14 +20,15 @@
 
 | Frontend | Styling | Runtime / Tooling | Services |
 | --- | --- | --- | --- |
-| Next.js 15, React | Tailwind CSS, Radix/shadcn UI | Bun, TypeScript | Groq (AI), Upstash Redis (rate limiting) |
+| Next.js 16, React 19 | Tailwind CSS, Radix/shadcn UI | Bun, TypeScript | Groq (AI), Upstash Redis (rate limiting) |
 
 ---
 
 ## ✨ Features
 
 - **Notes:** create, edit, delete, search, and organize notes locally (IndexedDB/local-first)
-- **Markdown editor:** write in markdown with edit/read modes, formatting tools, and inline `#tags`
+- **Markdown editor:** write in markdown with edit/raw/preview modes, formatting tools, **H1-H6** headings, and inline `#tags`
+- **Wiki links:** connect notes with `[[Note Title]]`, autocomplete suggestions while typing `[[`, and click-to-open/create linked notes
 - **AI tools:** summarize, rewrite, fix grammar, expand, simplify, convert to todos, edit by prompt, and generate titles (Groq-powered, configurable model)
 - **Selection actions:** quick AI/edit actions from selected text (with safety limits)
 - **Export & share:** export notes as **Markdown**, **Text**, **HTML**, **PDF**, or **Image**, plus copy/share (where supported)
@@ -66,7 +67,7 @@ Configure `.env.local` (see `.env.example`) as needed:
 ## 🎯 Usage
 
 - Create a new note and start writing in markdown
-- Use inline `#tags` in content for organization
+- Use inline `#tags` for organization and `[[Note Title]]` for wiki-style links between notes
 - Use AI actions from the editor/selection or dialogs
 - Export a note as Markdown, Text, HTML, PDF, or Image from the export menu
 

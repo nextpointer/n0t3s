@@ -25,7 +25,7 @@ On the desktop the formatting toolbar is a frosted-glass pill centred between th
 
 On a phone the strip shows action buttons by default; tap **T** to slide in the format icons (scrollable), and tap **×** to slide back.
 
-Use it for **Bold**, *Italic*, \`code\`, **H1**/**H2**/**H3**, bullet/numbered/task lists, quotes and links. A button lights up when the caret is inside that kind of text, so you can see what you're about to change.
+Use it for **Bold**, *Italic*, \`code\`, **H1-H6** headings, bullet/numbered/task lists, quotes and links. A button lights up when the caret is inside that kind of text, so you can see what you're about to change.
 
 ### Show / hide it
 
@@ -60,6 +60,17 @@ Write \`- [ ] todo\` and it becomes a checkbox. With the caret on that line, \`C
 ## Tags
 
 Mention a tag anywhere in the text: type \`#work\` and it becomes a pill. \`#pin\` locks a note to the top of your list.
+
+---
+
+## Wiki Links
+
+Link to another note with wiki syntax: type \`[[\` and pick a note title from the suggestions, or write \`[[Note Title]]\`.
+
+- **Autocomplete:** typing \`[[\` shows matching note titles. Use arrow keys + **Enter/Tab** to insert.
+- **Open:** click a wiki link in preview/read mode to open that note.
+- **Create:** if the linked note title doesn’t exist, opening it creates a new note with that title.
+- **Add link:** you can also use the right-click/selection menu **Add link** action for regular markdown links.
 
 ---
 
