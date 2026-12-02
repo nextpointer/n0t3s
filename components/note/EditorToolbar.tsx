@@ -76,6 +76,9 @@ const GROUPS: ToolbarButtonSpec[][] = [
     { name: "h1", label: "Heading 1", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H1</span>, actionId: "toggleH1", format: "header" },
     { name: "h2", label: "Heading 2", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H2</span>, actionId: "toggleH2", format: "header-2" },
     { name: "h3", label: "Heading 3", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H3</span>, actionId: "toggleH3", format: "header-3" },
+    { name: "h4", label: "Heading 4", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H4</span>, actionId: "toggleH4", format: "header-4" },
+    { name: "h5", label: "Heading 5", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H5</span>, actionId: "toggleH5", format: "header-5" },
+    { name: "h6", label: "Heading 6", Icon: () => <span className="inline-flex size-[15px] items-center justify-center text-[10px] font-semibold leading-none">H6</span>, actionId: "toggleH6", format: "header-6" },
   ],
   [
     { name: "bulletList", label: "Bullet list", Icon: boundIcon("bulletList"), actionId: "toggleBulletList", format: "bullet-list" },
