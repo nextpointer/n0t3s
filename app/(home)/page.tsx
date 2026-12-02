@@ -48,6 +48,10 @@ export default function Home() {
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hasNotesHint, setHasNotesHint] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try { return localStorage.getItem("n0t3s:has-notes") === "1"; } catch { return false; }
+  });
   const [orderBy, setOrderBy] = useState<"newest" | "oldest">("newest");
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [view, setView] = useAtom(notesViewAtom);
@@ -72,6 +76,9 @@ export default function Home() {
     const allNotes = await getNotes();
     setNotes(allNotes);
     setLoading(false);
+    const has = allNotes.length > 0;
+    setHasNotesHint(has);
+    try { localStorage.setItem("n0t3s:has-notes", has ? "1" : "0"); } catch { /* noop */ }
     setAllTags(
       Array.from(new Set(allNotes.flatMap((note) => getNoteTags(note)))),
     );
@@ -240,10 +247,28 @@ export default function Home() {
           </div>
 
           {/* Search + filters */}
-          {loading || notes.length > 0 ? (
+          {loading ? (
+            hasNotesHint ? (
+              <div className="mt-8 flex w-full shrink-0 items-center gap-2 sm:mt-12">
+                <NotesFilters
+                  loading
+                  allTags={allTags}
+                  orderBy={orderBy}
+                  setOrderBy={setOrderBy}
+                  tagFilter={tagFilter}
+                  setTagFilter={setTagFilter}
+                  setSearchOpen={setSearchOpen}
+                  view={view}
+                  setView={handleViewChange}
+                />
+              </div>
+            ) : (
+              <div className="mt-8 sm:mt-12" />
+            )
+          ) : notes.length > 0 ? (
             <div className="mt-8 flex w-full shrink-0 items-center gap-2 sm:mt-12">
               <NotesFilters
-                loading={loading}
+                loading={false}
                 allTags={allTags}
                 orderBy={orderBy}
                 setOrderBy={setOrderBy}
@@ -268,16 +293,18 @@ export default function Home() {
               "mt-4",
             )}
           >
-            <NotesList
-              notes={notes}
-              orderBy={orderBy}
-              tagFilter={tagFilter}
-              loading={loading}
-              view={view}
-              selectedIds={selectedIds}
-              onSelectionChange={setSelectedIds}
-              scrollRef={listScrollRef}
-            />
+            {loading && !hasNotesHint ? null : (
+              <NotesList
+                notes={notes}
+                orderBy={orderBy}
+                tagFilter={tagFilter}
+                loading={loading}
+                view={view}
+                selectedIds={selectedIds}
+                onSelectionChange={setSelectedIds}
+                scrollRef={listScrollRef}
+              />
+            )}
           </div>
         </div>
 
