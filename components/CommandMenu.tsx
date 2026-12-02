@@ -19,18 +19,37 @@ import {
 } from "@/components/ui/sheet-lite";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { toast } from "sonner";
 import {
   aiEnabledAtom,
+  autoSaveAtom,
+  contentAtom,
   deleteDialogOpenAtom,
-  exportDialogOpenAtom,
   editAIDialogOpenAtom,
   editAISelectionAtom,
-  zenMode,
+  editorFontFamilyAtom,
+  editorFontSizeAtom,
+  exportDialogOpenAtom,
+  notesViewAtom,
+  persistAiEnabled,
+  persistAutoSave,
+  persistEditorFontFamily,
+  persistEditorFontSize,
+  persistNotesView,
+  persistPreviewColors,
+  persistSpellCheck,
+  persistToolbarEnabled,
   persistZenMode,
+  previewColorsAtom,
+  spellCheckAtom,
+  titleAtom,
+  toolbarEnabledAtom,
+  zenMode,
 } from "@/store/noteAtom";
 import { getNoteEditor } from "@/lib/editor-registry";
 import { transitionPush } from "@/lib/view-transition";
+import { canCopyText, getPlainText } from "@/lib/export-note";
 
 interface Props {
   open: boolean;
@@ -68,6 +87,7 @@ const COMMANDS: Item[] = [
   { id: "new", label: "New note", shortcut: "", kind: "action", scope: "global", keywords: "create add" },
   { id: "new-temp", label: "New temp note", shortcut: "", kind: "action", scope: "global", keywords: "temporary expires auto delete 1 day 24h" },
   { id: "save", label: "Save", shortcut: "⌘S", kind: "action", scope: "note", keywords: "store write disk" },
+  { id: "copy", label: "Copy note", shortcut: "", kind: "action", scope: "note", keywords: "clipboard duplicate text export copy" },
   { id: "ins:date", label: "Insert current date", shortcut: "", kind: "insert", scope: "note", keywords: "today today's" },
   { id: "ins:time", label: "Insert current time", shortcut: "", kind: "insert", scope: "note", keywords: "clock now" },
   { id: "ins:code", label: "Insert code block", shortcut: "", kind: "insert", scope: "note", keywords: "fence" },
@@ -79,6 +99,18 @@ const COMMANDS: Item[] = [
   { id: "theme", label: "Toggle theme", shortcut: "", kind: "action", scope: "global", keywords: "light dark appearance mode" },
   { id: "zen", label: "Toggle zen mode", shortcut: "⌘⇧Space", kind: "action", scope: "note", keywords: "focus distraction hide" },
   { id: "readmode", label: "Toggle read mode", shortcut: "⌘/", kind: "action", scope: "note", keywords: "preview render" },
+  { id: "config:autosave", label: "Toggle auto save", shortcut: "", kind: "action", scope: "global", keywords: "automatic save persist" },
+  { id: "config:ai", label: "Toggle AI features", shortcut: "", kind: "action", scope: "global", keywords: "no ai disable enable assistant" },
+  { id: "config:preview-colors", label: "Toggle preview colours", shortcut: "", kind: "action", scope: "global", keywords: "syntax highlight markdown colors" },
+  { id: "config:toolbar", label: "Toggle toolbar", shortcut: "", kind: "action", scope: "global", keywords: "formatting bar show hide" },
+  { id: "config:spellcheck", label: "Toggle spell check", shortcut: "", kind: "action", scope: "global", keywords: "spelling grammar dictionary" },
+  { id: "config:font-mono", label: "Use mono font", shortcut: "", kind: "action", scope: "global", keywords: "font family monospace jetbrains" },
+  { id: "config:font-sans", label: "Use sans font", shortcut: "", kind: "action", scope: "global", keywords: "font family inter sans serif proportional" },
+  { id: "config:font-increase", label: "Increase font size", shortcut: "", kind: "action", scope: "global", keywords: "bigger text zoom larger" },
+  { id: "config:font-decrease", label: "Decrease font size", shortcut: "", kind: "action", scope: "global", keywords: "smaller text zoom" },
+  { id: "config:notes-view-list", label: "Notes view: List", shortcut: "", kind: "action", scope: "global", keywords: "home layout rows" },
+  { id: "config:notes-view-grid", label: "Notes view: Grid", shortcut: "", kind: "action", scope: "global", keywords: "home layout cards" },
+  { id: "config:notes-view-masonry", label: "Notes view: Masonry", shortcut: "", kind: "action", scope: "global", keywords: "home layout staggered" },
   { id: "ai:summarize", label: "Summarize", shortcut: "⌘⇧S", kind: "ai", scope: "note", keywords: "tldr brief" },
   { id: "ai:rewrite", label: "Rewrite", shortcut: "⌘⇧R", kind: "ai", scope: "note", keywords: "paraphrase rephrase" },
   { id: "ai:grammar", label: "Fix grammar", shortcut: "⌘⇧G", kind: "ai", scope: "note", keywords: "spelling mistakes" },
@@ -114,7 +146,16 @@ export const CommandMenu = React.memo(function CommandMenu({
   const router = useRouter();
   const { setTheme } = useTheme();
   const isPhone = useIsPhone();
-  const aiEnabled = useAtomValue(aiEnabledAtom);
+  const [aiEnabled, setAiEnabled] = useAtom(aiEnabledAtom);
+  const [autoSave, setAutoSave] = useAtom(autoSaveAtom);
+  const [previewColors, setPreviewColors] = useAtom(previewColorsAtom);
+  const [toolbarEnabled, setToolbarEnabled] = useAtom(toolbarEnabledAtom);
+  const [spellCheck, setSpellCheck] = useAtom(spellCheckAtom);
+  const setFontFamily = useSetAtom(editorFontFamilyAtom);
+  const [fontSize, setFontSize] = useAtom(editorFontSizeAtom);
+  const setNotesView = useSetAtom(notesViewAtom);
+  const content = useAtomValue(contentAtom);
+  const title = useAtomValue(titleAtom);
   const setDeleteOpen = useSetAtom(deleteDialogOpenAtom);
   const setExportOpen = useSetAtom(exportDialogOpenAtom);
   const setEditAIOpen = useSetAtom(editAIDialogOpenAtom);
@@ -321,6 +362,22 @@ export const CommandMenu = React.memo(function CommandMenu({
           break;
         }
         case "save": window.dispatchEvent(new CustomEvent("note:save")); break;
+        case "copy": {
+          const plain = getPlainText(content || "");
+          if (!((title || "").trim() || (content || "").trim())) {
+            toast.error("Nothing to copy");
+            break;
+          }
+          if (!canCopyText(plain)) {
+            toast.error("Note too large to copy");
+            break;
+          }
+          void navigator.clipboard.writeText(plain).then(
+            () => toast.success("Copied"),
+            () => toast.error("Couldn't copy note"),
+          );
+          break;
+        }
         case "delete": setDeleteOpen(true); break;
         case "export": setExportOpen(true); break;
         case "ai:edit": {
@@ -341,10 +398,37 @@ export const CommandMenu = React.memo(function CommandMenu({
         case "theme": { const d = document.documentElement.classList.contains("dark"); setTheme(d ? "light" : "dark"); break; }
         case "zen": setZenMode((p) => { const n = !p; persistZenMode(n); return n; }); break;
         case "readmode": window.dispatchEvent(new CustomEvent("note:readmode")); break;
+        case "config:autosave": { const n = !autoSave; setAutoSave(n); persistAutoSave(n); break; }
+        case "config:ai": { const n = !aiEnabled; setAiEnabled(n); persistAiEnabled(n); break; }
+        case "config:preview-colors": { const n = !previewColors; setPreviewColors(n); persistPreviewColors(n); break; }
+        case "config:toolbar": { const n = !toolbarEnabled; setToolbarEnabled(n); persistToolbarEnabled(n); break; }
+        case "config:spellcheck": { const n = !spellCheck; setSpellCheck(n); persistSpellCheck(n); break; }
+        case "config:font-mono": { setFontFamily("mono"); persistEditorFontFamily("mono"); break; }
+        case "config:font-sans": { setFontFamily("sans"); persistEditorFontFamily("sans"); break; }
+        case "config:font-increase": {
+          const n = Math.min(22, fontSize + 1);
+          setFontSize(n);
+          persistEditorFontSize(n);
+          break;
+        }
+        case "config:font-decrease": {
+          const n = Math.max(12, fontSize - 1);
+          setFontSize(n);
+          persistEditorFontSize(n);
+          break;
+        }
+        case "config:notes-view-list": { setNotesView("list"); persistNotesView("list"); break; }
+        case "config:notes-view-grid": { setNotesView("grid"); persistNotesView("grid"); break; }
+        case "config:notes-view-masonry": { setNotesView("masonry"); persistNotesView("masonry"); break; }
         default: if (item.id.startsWith("ai:")) window.dispatchEvent(new CustomEvent("note:ai", { detail: { action: item.id.replace("ai:", "") } }));
       }
     },
-    [router, setOpen, setDeleteOpen, setExportOpen, setEditAIOpen, setEditAISelection, setZenMode, setTheme],
+    [
+      router, setOpen, setDeleteOpen, setExportOpen, setEditAIOpen, setEditAISelection, setZenMode, setTheme,
+      content, title, autoSave, setAutoSave, aiEnabled, setAiEnabled, previewColors, setPreviewColors,
+      toolbarEnabled, setToolbarEnabled, spellCheck, setSpellCheck, setFontFamily, fontSize, setFontSize,
+      setNotesView,
+    ],
   );
 
   // Keyboard — reads lenRef.current, never recreated

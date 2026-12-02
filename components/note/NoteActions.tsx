@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
@@ -15,10 +16,12 @@ import {
   viewModeAtom,
   persistZenMode,
   contentAtom,
+  titleAtom,
 } from "@/store/noteAtom";
 import { SolarIcon } from "@/lib/icons";
 import { ConfigMenu } from "./ConfigMenu";
 import { transitionPush } from "@/lib/view-transition";
+import { canCopyText, getPlainText } from "@/lib/export-note";
 
 interface NoteActionsProps {
   save: (isAutoSave?: boolean) => void;
@@ -45,6 +48,8 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
   const autoSave = useAtomValue(autoSaveAtom);
   const setSearchOpen = useSetAtom(search);
   const content = useAtomValue(contentAtom);
+  const title = useAtomValue(titleAtom);
+  const [copyBusy, setCopyBusy] = useState(false);
 
   const stats = useMemo(() => {
     const t = content || "";
@@ -52,9 +57,27 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
     return { words, chars: t.length };
   }, [content]);
 
+  const plainText = useMemo(() => getPlainText(content || ""), [content]);
+  const copyAllowed = canCopyText(plainText);
+  const noteIsEmpty = !((title || "").trim() || (content || "").trim());
+
   const handleSave = useCallback(() => {
     save(false);
   }, [save]);
+
+  const handleCopy = useCallback(async () => {
+    if (copyBusy || !copyAllowed || noteIsEmpty) return;
+    setCopyBusy(true);
+    try {
+      await navigator.clipboard.writeText(plainText);
+      toast.success("Copied");
+    } catch (error) {
+      console.error("Copy failed:", error);
+      toast.error("Couldn't copy note");
+    } finally {
+      setCopyBusy(false);
+    }
+  }, [copyBusy, copyAllowed, noteIsEmpty, plainText]);
 
   return (
     <div className="note-actions-bar md:relative fixed inset-x-0 bottom-0 md:inset-x-auto md:right-8 md:left-0 flex flex-row h-11 md:h-auto pb-[max(0.35rem,env(safe-area-inset-bottom))] md:pb-1 gap-1 md:gap-3 items-center justify-evenly md:justify-between bg-background/95 backdrop-blur md:bg-transparent md:backdrop-blur-none border-t border-border/40 md:border-0 z-30">
@@ -161,6 +184,24 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
             "Save"
           )}
         </Button>
+      )}
+
+      {!zen && (
+        <button
+          type="button"
+          onClick={() => void handleCopy()}
+          aria-label="Copy note"
+          title={!copyAllowed ? "Note too large to copy" : noteIsEmpty ? "Nothing to copy" : "Copy note"}
+          disabled={copyBusy || !copyAllowed || noteIsEmpty}
+          className={cn(
+            "order-first cursor-pointer rounded-full p-2.5 transition-colors md:order-last md:mt-10 md:p-1",
+            copyBusy || !copyAllowed || noteIsEmpty
+              ? "text-foreground/20"
+              : "text-foreground/45 hover:text-foreground/90",
+          )}
+        >
+          <SolarIcon icon="copy" className="size-[15px] pointer-events-none" />
+        </button>
       )}
       </div>
     </div>
