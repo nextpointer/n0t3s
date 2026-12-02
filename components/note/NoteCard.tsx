@@ -224,9 +224,8 @@ const NoteCard = React.memo(function NoteCard({
             {note.title || "Untitled"}
           </h3>
         </div>
-        <div className="ml-3 flex shrink-0 items-center justify-end gap-2 text-right text-[11px] tabular-nums text-muted-foreground/50 sm:gap-3">
-          <span className="hidden whitespace-nowrap sm:inline-block sm:w-[6.5rem] sm:text-right">{(note.content?.length ?? 0).toLocaleString()} chars</span>
-          <span aria-hidden className="hidden text-muted-foreground/25 sm:inline">·</span>
+        <div className="ml-3 flex shrink-0 items-center justify-end gap-1 text-right text-[11px] tabular-nums text-muted-foreground/50 sm:gap-2">
+          <span className="hidden whitespace-nowrap sm:inline-block sm:w-[6.25rem] sm:text-right">{(note.content?.length ?? 0).toLocaleString()} chars</span>
           <span className="whitespace-nowrap sm:w-[7.5rem] sm:text-right">{dateLabel}</span>
         </div>
       </div>

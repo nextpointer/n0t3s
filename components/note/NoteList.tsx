@@ -154,9 +154,18 @@ const NotesList = React.memo(function NotesList({
       <div className="flex flex-col">
         {Array.from({ length: 8 }).map((_, idx) => (
           <div key={idx} className="flex w-full items-center pb-0.5 sm:px-1 [content-visibility:auto] [contain-intrinsic-size:auto_52px]">
-            <div className="flex min-w-0 w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-3 sm:py-2.5">
-              <Skeleton className="h-4 w-[min(16rem,55%)] rounded-md" />
-              <Skeleton className="h-3 w-20 shrink-0 rounded-md" />
+            {/* Desktop checkbox placeholder - matches NoteCard */}
+            <div className="mr-1 hidden h-8 w-8 shrink-0 items-center justify-center sm:flex" aria-hidden="true">
+              <div className="size-[18px] rounded-[5px]" />
+            </div>
+            <div className="flex min-w-0 w-full items-center justify-between gap-3 px-4 py-3.5 sm:rounded-xl sm:px-3 sm:py-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <Skeleton className="h-[14px] w-[min(16rem,55%)] rounded-sm sm:h-[13.5px]" />
+              </div>
+              <div className="ml-3 flex shrink-0 items-center justify-end gap-1 text-right sm:gap-2">
+                <Skeleton className="hidden h-3 w-[6.25rem] rounded-sm sm:inline-block" />
+                <Skeleton className="h-3 w-[7.5rem] rounded-sm" />
+              </div>
             </div>
           </div>
         ))}
