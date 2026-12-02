@@ -2,16 +2,34 @@ import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.
 
 type Nav = Pick<AppRouterInstance, "push" | "replace" | "back">;
 
-// View transition animations removed (they caused jank). Navigation is immediate.
+function withViewTransition(run: () => void) {
+  if (
+    typeof document !== "undefined" &&
+    "startViewTransition" in document &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    try {
+      // Wrap navigation in a view transition to smooth route swaps and reduce flicker.
+      (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(run);
+      return;
+    } catch {
+      // fall through
+    }
+  }
+  run();
+}
+
 export function transitionPush(router: Nav, href: string) {
-  router.push(href);
+  withViewTransition(() => router.push(href));
 }
 
 export function transitionReplace(router: Nav, href: string) {
-  router.replace(href);
+  withViewTransition(() => router.replace(href));
 }
 
 export function transitionBack(router: Nav, fallback = "/") {
-  if (typeof window !== "undefined" && window.history.length > 1) router.back();
-  else router.push(fallback);
+  withViewTransition(() => {
+    if (typeof window !== "undefined" && window.history.length > 1) router.back();
+    else router.push(fallback);
+  });
 }

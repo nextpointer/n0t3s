@@ -685,4 +685,17 @@
   pointer-events: none !important;
 }
 
-/* View transition animations removed: navigation is immediate to avoid jank. */
+/* Subtle view transition to reduce navigation flicker; kept short to avoid "buttery" feel. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 120ms;
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms !important;
+  }
+}
