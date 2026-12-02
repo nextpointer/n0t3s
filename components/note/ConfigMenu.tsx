@@ -101,7 +101,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
           aria-pressed={mounted && !dark}
           className={cn(
             "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors",
-            mounted && !dark ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            mounted && !dark ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           <SolarIcon icon="sun" className="size-3.5" /> Light
@@ -112,7 +112,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
           aria-pressed={mounted && dark}
           className={cn(
             "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors",
-            mounted && dark ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            mounted && dark ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           <SolarIcon icon="moon" className="size-3.5" /> Dark
@@ -147,7 +147,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
               aria-pressed={fontFamily === f}
               className={cn(
                 "flex-1 rounded-md px-2 py-1.5 text-xs transition-colors capitalize",
-                fontFamily === f ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                fontFamily === f ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {f === "sans" ? "Sans" : "Mono"}
