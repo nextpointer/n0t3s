@@ -150,16 +150,18 @@ export function TagAutocomplete({
       const caretBox = measureCaret(textarea, caret);
       const taRect = textarea.getBoundingClientRect();
       const anchorRect = anchorEl.getBoundingClientRect();
-      const x = taRect.left + caretBox.x - textarea.scrollLeft - anchorRect.left;
+      const popW = 220;
+      const popH = Math.min(items.length * 34 + 8, 240);
+      let x = taRect.left + caretBox.x - textarea.scrollLeft - anchorRect.left;
       const rawY = taRect.top + caretBox.y - textarea.scrollTop - anchorRect.top;
-      // Measured popover height is over-estimated; fine for flipping.
-      const popoverHeight = 30 * items.length + 8;
-      const maxBottom = anchorRect.height - popoverHeight - 8;
-      // Below the caret when it fits, otherwise above it, clamped to the box.
-      const y = Math.min(
-        Math.max(rawY + caretBox.height + 6, 8),
-        Math.max(maxBottom, 8),
-      );
+      const belowY = rawY + caretBox.height + 6;
+      const aboveY = rawY - popH - 6;
+      const spaceBelow = anchorRect.height - belowY - 8;
+      const spaceAbove = rawY - 8;
+      const placementOkBelow = spaceBelow >= popH || spaceBelow >= spaceAbove;
+      let y = placementOkBelow ? belowY : aboveY;
+      x = Math.min(Math.max(8, x), Math.max(8, anchorRect.width - popW - 8));
+      y = Math.min(Math.max(8, y), Math.max(8, anchorRect.height - popH - 8));
 
       stateRef.current = { items, active: 0, triggerStart: trigger.start, x, y };
       setState(stateRef.current);
@@ -270,25 +272,30 @@ export function TagAutocomplete({
       role="listbox"
       aria-label="Tag suggestions"
       style={{ left: state.x, top: state.y }}
-      className="absolute z-60 max-h-60 w-max max-w-56 overflow-y-auto rounded-xl border border-border bg-popover py-1 shadow-md"
+      className="absolute z-[70] min-w-[200px] max-w-[min(22rem,calc(100vw-1rem))] animate-in fade-in zoom-in-95 duration-100"
     >
-      {state.items.map((tag, index) => (
-        <button
-          key={tag}
-          type="button"
-          role="option"
-          aria-selected={index === state.active}
-          data-active={index === state.active}
-          onMouseDown={(e) => {
-            // Keep the textarea focused; the button only clicks.
-            e.preventDefault();
-          }}
-          onClick={() => acceptRef.current(tag)}
-          className="block w-full cursor-pointer px-3 py-1.5 text-left font-mono text-xs text-foreground/70 hover:bg-accent/40 hover:text-foreground data-[active=true]:bg-accent/40 data-[active=true]:text-foreground"
-        >
-          #{tag}
-        </button>
-      ))}
+      <div className="mx-auto max-h-[min(15rem,40vh)] overflow-y-auto rounded-2xl border border-border/60 bg-popover p-1 text-popover-foreground shadow-lg dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_12px_40px_rgba(0,0,0,0.35)] [scrollbar-width:thin]">
+        <div className="flex flex-col gap-0.5">
+          {state.items.map((tag, index) => (
+            <button
+              key={tag}
+              type="button"
+              role="option"
+              aria-selected={index === state.active}
+              data-active={index === state.active}
+              onMouseDown={(e) => {
+                // Keep the textarea focused; the button only clicks.
+                e.preventDefault();
+              }}
+              onClick={() => acceptRef.current(tag)}
+              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-[13px] text-foreground/80 transition-colors hover:bg-foreground/[0.05] data-[active=true]:bg-foreground/[0.06] data-[active=true]:text-foreground"
+            >
+              <span className="shrink-0 font-mono text-[12px] text-[color:var(--note-accent,var(--primary))]">#</span>
+              <span className="truncate">{tag}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

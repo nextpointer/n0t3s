@@ -20,14 +20,17 @@ import {
   aiEnabledAtom,
   previewColorsAtom,
   editorFontSizeAtom,
+  editorFontFamilyAtom,
   toolbarEnabledAtom,
   spellCheckAtom,
   persistAutoSave,
   persistAiEnabled,
   persistPreviewColors,
   persistEditorFontSize,
+  persistEditorFontFamily,
   persistToolbarEnabled,
   persistSpellCheck,
+  type EditorFontFamily,
 } from "@/store/noteAtom";
 
 /**
@@ -39,6 +42,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
   const [aiEnabled, setAiEnabled] = useAtom(aiEnabledAtom);
   const [previewColors, setPreviewColors] = useAtom(previewColorsAtom);
   const [fontSize, setFontSize] = useAtom(editorFontSizeAtom);
+  const [fontFamily, setFontFamily] = useAtom(editorFontFamilyAtom);
   const [toolbarEnabled, setToolbarEnabled] = useAtom(toolbarEnabledAtom);
   const [spellCheck, setSpellCheck] = useAtom(spellCheckAtom);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -67,6 +71,11 @@ export const ConfigMenu = memo(function ConfigMenu() {
     setFontSize(value);
     persistEditorFontSize(value);
   }, [setFontSize]);
+
+  const handleFontFamily = useCallback((value: EditorFontFamily) => {
+    setFontFamily(value);
+    persistEditorFontFamily(value);
+  }, [setFontFamily]);
 
   const handleToolbarToggle = useCallback((value: boolean) => {
     setToolbarEnabled(value);
@@ -123,6 +132,28 @@ export const ConfigMenu = memo(function ConfigMenu() {
           value={fontSize}
           onValueChange={handleFontSize}
         />
+      </div>
+      <div className="px-2.5 pb-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[10px] font-medium capitalize tracking-widest text-muted-foreground/40">Font</span>
+          <span className="text-[10px] text-muted-foreground/50 capitalize">{fontFamily}</span>
+        </div>
+        <div className="flex items-center gap-1 rounded-lg bg-muted/40 p-1">
+          {(["mono", "sans"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => handleFontFamily(f)}
+              aria-pressed={fontFamily === f}
+              className={cn(
+                "flex-1 rounded-md px-2 py-1.5 text-xs transition-colors capitalize",
+                fontFamily === f ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {f === "sans" ? "Sans" : "Mono"}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="flex items-center justify-between gap-6 px-2.5 py-2.5">
         <Label htmlFor="show-toolbar" className="text-sm">Show toolbar</Label>

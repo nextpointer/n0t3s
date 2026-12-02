@@ -28,6 +28,10 @@ export const previewColorsAtom = atom<boolean>(true);
 /** Editor font size in px, applied to both desktop and mobile. */
 export const editorFontSizeAtom = atom<number>(15);
 
+/** Editor writing font family. "mono" keeps monospace; "sans" uses proportional Inter. */
+export type EditorFontFamily = "mono" | "sans";
+export const editorFontFamilyAtom = atom<EditorFontFamily>("mono");
+
 /** Native browser spellcheck in the note editor. */
 export const spellCheckAtom = atom<boolean>(false);
 
@@ -50,6 +54,7 @@ export async function loadPersistedSettings(
   setEditorFontSize: (v: number) => void,
   setSpellCheck: (v: boolean) => void,
   setNotesView?: (v: NotesView) => void,
+  setEditorFontFamily?: (v: EditorFontFamily) => void,
 ) {
   try {
     const autoSave = await dbGet<{ id: string; value: boolean }>("autoSave");
@@ -101,6 +106,17 @@ export async function loadPersistedSettings(
   } catch {
     // ignore
   }
+  try {
+    const ff = await dbGet<{ id: string; value: EditorFontFamily | "serif" }>("editorFontFamily");
+    if (ff && (ff.value === "mono" || ff.value === "sans")) {
+      setEditorFontFamily?.(ff.value);
+    } else if (ff && ff.value === "serif") {
+      // Serif removed; migrate legacy preference to sans.
+      setEditorFontFamily?.("sans");
+    }
+  } catch {
+    // ignore
+  }
 }
 
 // Persist helpers — fire and forget writes to IndexedDB
@@ -126,6 +142,10 @@ export function persistPreviewColors(value: boolean) {
 
 export function persistEditorFontSize(value: number) {
   dbPut({ id: "editorFontSize", value }).catch(() => {});
+}
+
+export function persistEditorFontFamily(value: EditorFontFamily) {
+  dbPut({ id: "editorFontFamily", value }).catch(() => {});
 }
 
 export function persistSpellCheck(value: boolean) {

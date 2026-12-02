@@ -9,6 +9,7 @@ import {
   aiEnabledAtom,
   previewColorsAtom,
   editorFontSizeAtom,
+  editorFontFamilyAtom,
   spellCheckAtom,
   storageReadyAtom,
   notesViewAtom,
@@ -23,6 +24,7 @@ export function StorageInit() {
   const setAiEnabled = useSetAtom(aiEnabledAtom);
   const setPreviewColors = useSetAtom(previewColorsAtom);
   const setEditorFontSize = useSetAtom(editorFontSizeAtom);
+  const setEditorFontFamily = useSetAtom(editorFontFamilyAtom);
   const setSpellCheck = useSetAtom(spellCheckAtom);
   const setStorageReady = useSetAtom(storageReadyAtom);
   const setNotesView = useSetAtom(notesViewAtom);
@@ -41,6 +43,7 @@ export function StorageInit() {
       setEditorFontSize,
       setSpellCheck,
       setNotesView,
+      setEditorFontFamily,
     );
   }, [
     setAutoSave,
@@ -49,6 +52,7 @@ export function StorageInit() {
     setAiEnabled,
     setPreviewColors,
     setEditorFontSize,
+    setEditorFontFamily,
     setSpellCheck,
     setStorageReady,
     setNotesView,
