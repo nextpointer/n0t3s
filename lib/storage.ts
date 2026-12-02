@@ -1,6 +1,7 @@
 import { Note } from "./types";
 import { dbGetAll, dbPut, dbDelete, dbGet } from "./db";
 import { extractTags, legacyTagToToken } from "./tag-syntax";
+import { getCachedNote, invalidateNoteCache, prefetchNote, primeNoteCache } from "./note-cache";
 
 // All functions are now async — non-blocking main thread
 
@@ -31,10 +32,13 @@ export async function getNotes(): Promise<Note[]> {
     const expired = notes.filter((n) => isExpiredTemp(n));
     if (expired.length > 0) {
       // Only delete notes explicitly marked temporary and expired.
-      await Promise.all(expired.map((n) => dbDelete(n.id).catch(() => {})));
+      await Promise.all(expired.map((n) => { invalidateNoteCache(n.id); return dbDelete(n.id).catch(() => {}); }));
       const expiredIds = new Set(expired.map((n) => n.id));
-      return notes.filter((n) => !expiredIds.has(n.id));
+      const alive = notes.filter((n) => !expiredIds.has(n.id));
+      for (const n of alive) primeNoteCache(n);
+      return alive;
     }
+    for (const n of notes) primeNoteCache(n);
     return notes;
   } catch {
     return [];
@@ -48,11 +52,15 @@ export async function saveNotes(notes: Note[]): Promise<void> {
 }
 
 export async function addNote(note: Note): Promise<void> {
-  await dbPut(normalizeNote(note));
+  const n = normalizeNote(note);
+  await dbPut(n);
+  primeNoteCache(n);
 }
 
 export async function updateNote(updatedNote: Note): Promise<void> {
-  await dbPut(normalizeNote(updatedNote));
+  const n = normalizeNote(updatedNote);
+  await dbPut(n);
+  primeNoteCache(n);
 }
 
 /**
@@ -104,16 +112,39 @@ export function consumeNewNoteFlag(): boolean {
 
 export async function deleteNote(id: string): Promise<void> {
   await dbDelete(id);
+  invalidateNoteCache(id);
 }
 
 export async function getNote(id: string): Promise<Note | undefined> {
+  const cached = getCachedNote(id);
+  if (cached) {
+    if (isExpiredTemp(cached)) {
+      invalidateNoteCache(id);
+      await dbDelete(id).catch(() => {});
+      return undefined;
+    }
+    return cached;
+  }
   const record = await dbGet<unknown>(id);
   if (!isNote(record)) return undefined;
   if (isExpiredTemp(record)) {
     await dbDelete(id).catch(() => {});
     return undefined;
   }
+  primeNoteCache(record);
   return record;
+}
+
+export function prefetchNoteById(id: string) {
+  return prefetchNote(id, async (noteId) => {
+    const record = await dbGet<unknown>(noteId);
+    if (!isNote(record)) return undefined;
+    if (isExpiredTemp(record)) {
+      await dbDelete(noteId).catch(() => {});
+      return undefined;
+    }
+    return record;
+  });
 }
 
 function isExpiredTemp(record: unknown): record is Note & { expiresAt: number } {

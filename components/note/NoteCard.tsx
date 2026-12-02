@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Note } from "@/lib/types";
 import { SolarIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { prefetchNoteById } from "@/lib/storage";
 
 export type NoteCardView = "list" | "grid" | "masonry";
 
@@ -35,6 +37,7 @@ const NoteCard = React.memo(function NoteCard({
   onSelect,
   view = "list",
 }: Props) {
+  const router = useRouter();
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressClickRef = useRef(false);
   const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -66,8 +69,16 @@ const NoteCard = React.memo(function NoteCard({
   );
   const dateLabel = `${new Date(note.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ${new Date(note.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 
+  const prefetch = () => {
+    router.prefetch(`/note/${note.id}`);
+    void prefetchNoteById(note.id);
+  };
+
   const interactiveProps = {
     onClick: activate,
+    onMouseEnter: prefetch,
+    onFocus: prefetch,
+    onTouchStart: prefetch,
     onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.target !== e.currentTarget) return;
       if (e.key === "Enter" || e.key === " ") {
