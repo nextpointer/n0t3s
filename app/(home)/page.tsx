@@ -240,7 +240,7 @@ export default function Home() {
           </div>
 
           {/* Search + filters */}
-          {!loading && notes.length > 0 && (
+          {loading || notes.length > 0 ? (
             <div className="mt-8 flex w-full shrink-0 items-center gap-2 sm:mt-12">
               <NotesFilters
                 loading={loading}
@@ -254,8 +254,7 @@ export default function Home() {
                 setView={handleViewChange}
               />
             </div>
-          )}
-          {(loading || notes.length === 0) && (
+          ) : (
             <div className="mt-8 sm:mt-12" />
           )}
 
@@ -266,7 +265,7 @@ export default function Home() {
             ref={listScrollRef}
             className={cn(
               "min-h-0 flex-1 overflow-y-auto -mx-4 px-0 sm:mx-0 sm:px-0",
-              !loading && notes.length > 0 ? "mt-4" : "mt-2",
+              "mt-4",
             )}
           >
             <NotesList

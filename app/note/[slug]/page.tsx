@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSetAtom, useAtomValue, useAtom } from "jotai";
-import { Loader } from "@/components/ui/loader";
 import { Button } from "@/components/ui/button";
 import { NoteHeader } from "@/components/note/NoteHeader";
 import { NoteTitle } from "@/components/note/NoteTitle";
@@ -139,11 +138,7 @@ export default function Page() {
   }, [id, discardIfEmpty]);
 
   if (pageLoading || (!loadedNote && !notFound)) {
-    return (
-      <div className="w-full h-[100dvh] flex items-center justify-center">
-        <Loader />
-      </div>
-    );
+    return <div className="h-dvh w-full bg-background" aria-hidden="true" />;
   }
 
   if (notFound) {

@@ -1,5 +1,3 @@
-import { Loader } from "@/components/ui/loader";
-
 export default function Loading() {
-  return <Loader />;
+  return <div className="h-dvh w-full bg-background" aria-hidden="true" />;
 }

@@ -121,10 +121,44 @@ const NotesList = React.memo(function NotesList({
   }, [router]);
 
   if (loading) {
+    if (view === "grid") {
+      return (
+        <div className="grid grid-cols-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="rounded-xl border border-border/50 bg-card p-3 sm:p-3.5">
+              <Skeleton className="h-4 w-4/5 rounded-md" />
+              <Skeleton className="mt-2 h-3 w-full rounded-md" />
+              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
+              <Skeleton className="mt-4 h-2.5 w-24 rounded-md" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (view === "masonry") {
+      return (
+        <div className="columns-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:columns-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="mb-2 break-inside-avoid rounded-xl border border-border/50 bg-card p-3 sm:mb-3 sm:p-3.5">
+              <Skeleton className="h-4 w-4/5 rounded-md" />
+              <Skeleton className="mt-2 h-3 w-full rounded-md" />
+              <Skeleton className="mt-1.5 h-3 w-5/6 rounded-md" />
+              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
+              <Skeleton className="mt-4 h-2.5 w-24 rounded-md" />
+            </div>
+          ))}
+        </div>
+      );
+    }
     return (
-      <div className="flex flex-col gap-1.5">
-        {Array.from({ length: 6 }).map((_, idx) => (
-          <Skeleton key={idx} className="w-full h-14 sm:h-16 rounded-xl bg-muted/20" />
+      <div className="flex flex-col">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div key={idx} className="flex w-full items-center pb-0.5 sm:px-1 [content-visibility:auto] [contain-intrinsic-size:auto_52px]">
+            <div className="flex min-w-0 w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-3 sm:py-2.5">
+              <Skeleton className="h-4 w-[min(16rem,55%)] rounded-md" />
+              <Skeleton className="h-3 w-20 shrink-0 rounded-md" />
+            </div>
+          </div>
         ))}
       </div>
     );
