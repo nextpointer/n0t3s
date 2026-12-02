@@ -1,8 +1,6 @@
 "use client";
 
 import React, {
-  Dispatch,
-  SetStateAction,
   useEffect,
   useLayoutEffect,
   useState,
@@ -20,7 +18,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { toast } from "sonner";
+import toast from "react-hot-toast";
 import {
   aiEnabledAtom,
   autoSaveAtom,
@@ -53,7 +51,7 @@ import { canCopyText, getPlainText } from "@/lib/export-note";
 
 interface Props {
   open: boolean;
-  setOpen: Dispatch<SetStateAction<boolean>>;
+  setOpen: (open: boolean, mode?: "commands" | "notes") => void;
   notes: Note[];
   /**
    * Id of the note currently open, or null on pages without one. Commands
@@ -79,8 +77,8 @@ interface Item {
    * though neither word shares a root with "theme".
    */
   keywords?: string;
-  /** "note" = only offered while a note is open. */
-  scope?: "global" | "note";
+  /** "note" = only offered while a note is open; "home" = only on pages without a note. */
+  scope?: "global" | "note" | "home";
 }
 
 const COMMANDS: Item[] = [
@@ -99,18 +97,18 @@ const COMMANDS: Item[] = [
   { id: "theme", label: "Toggle theme", shortcut: "", kind: "action", scope: "global", keywords: "light dark appearance mode" },
   { id: "zen", label: "Toggle zen mode", shortcut: "⌘⇧Space", kind: "action", scope: "note", keywords: "focus distraction hide" },
   { id: "readmode", label: "Toggle read mode", shortcut: "⌘/", kind: "action", scope: "note", keywords: "preview render" },
-  { id: "config:autosave", label: "Toggle auto save", shortcut: "", kind: "action", scope: "global", keywords: "automatic save persist" },
-  { id: "config:ai", label: "Toggle AI features", shortcut: "", kind: "action", scope: "global", keywords: "no ai disable enable assistant" },
-  { id: "config:preview-colors", label: "Toggle preview colours", shortcut: "", kind: "action", scope: "global", keywords: "syntax highlight markdown colors" },
-  { id: "config:toolbar", label: "Toggle toolbar", shortcut: "", kind: "action", scope: "global", keywords: "formatting bar show hide" },
-  { id: "config:spellcheck", label: "Toggle spell check", shortcut: "", kind: "action", scope: "global", keywords: "spelling grammar dictionary" },
-  { id: "config:font-mono", label: "Use mono font", shortcut: "", kind: "action", scope: "global", keywords: "font family monospace jetbrains" },
-  { id: "config:font-sans", label: "Use sans font", shortcut: "", kind: "action", scope: "global", keywords: "font family inter sans serif proportional" },
-  { id: "config:font-increase", label: "Increase font size", shortcut: "", kind: "action", scope: "global", keywords: "bigger text zoom larger" },
-  { id: "config:font-decrease", label: "Decrease font size", shortcut: "", kind: "action", scope: "global", keywords: "smaller text zoom" },
-  { id: "config:notes-view-list", label: "Notes view: List", shortcut: "", kind: "action", scope: "global", keywords: "home layout rows" },
-  { id: "config:notes-view-grid", label: "Notes view: Grid", shortcut: "", kind: "action", scope: "global", keywords: "home layout cards" },
-  { id: "config:notes-view-masonry", label: "Notes view: Masonry", shortcut: "", kind: "action", scope: "global", keywords: "home layout staggered" },
+  { id: "config:autosave", label: "Toggle auto save", shortcut: "", kind: "action", scope: "note", keywords: "automatic save persist" },
+  { id: "config:ai", label: "Toggle AI features", shortcut: "", kind: "action", scope: "note", keywords: "no ai disable enable assistant" },
+  { id: "config:preview-colors", label: "Toggle preview colours", shortcut: "", kind: "action", scope: "note", keywords: "syntax highlight markdown colors" },
+  { id: "config:toolbar", label: "Toggle toolbar", shortcut: "", kind: "action", scope: "note", keywords: "formatting bar show hide" },
+  { id: "config:spellcheck", label: "Toggle spell check", shortcut: "", kind: "action", scope: "note", keywords: "spelling grammar dictionary" },
+  { id: "config:font-mono", label: "Use mono font", shortcut: "", kind: "action", scope: "note", keywords: "font family monospace jetbrains" },
+  { id: "config:font-sans", label: "Use sans font", shortcut: "", kind: "action", scope: "note", keywords: "font family inter sans serif proportional" },
+  { id: "config:font-increase", label: "Increase font size", shortcut: "", kind: "action", scope: "note", keywords: "bigger text zoom larger" },
+  { id: "config:font-decrease", label: "Decrease font size", shortcut: "", kind: "action", scope: "note", keywords: "smaller text zoom" },
+  { id: "config:notes-view-list", label: "Notes view: List", shortcut: "", kind: "action", scope: "home", keywords: "home layout rows" },
+  { id: "config:notes-view-grid", label: "Notes view: Grid", shortcut: "", kind: "action", scope: "home", keywords: "home layout cards" },
+  { id: "config:notes-view-masonry", label: "Notes view: Masonry", shortcut: "", kind: "action", scope: "home", keywords: "home layout staggered" },
   { id: "ai:summarize", label: "Summarize", shortcut: "⌘⇧S", kind: "ai", scope: "note", keywords: "tldr brief" },
   { id: "ai:rewrite", label: "Rewrite", shortcut: "⌘⇧R", kind: "ai", scope: "note", keywords: "paraphrase rephrase" },
   { id: "ai:grammar", label: "Fix grammar", shortcut: "⌘⇧G", kind: "ai", scope: "note", keywords: "spelling mistakes" },
@@ -193,7 +191,7 @@ export const CommandMenu = React.memo(function CommandMenu({
         else setMode(next); // hop between the two tools without closing
       } else {
         setMode(next);
-        setOpen(true);
+        setOpen(true, next);
       }
     };
     document.addEventListener("keydown", h);
@@ -251,6 +249,7 @@ export const CommandMenu = React.memo(function CommandMenu({
     if (mode === "commands") {
       return COMMANDS.filter(
         (c) => (c.scope !== "note" || Boolean(noteId)) &&
+          (c.scope !== "home" || !noteId) &&
           (c.kind !== "ai" || aiEnabled),
       );
     }

@@ -283,7 +283,7 @@ export default function Home() {
             <div className="mt-8 sm:mt-12" />
           )}
 
-          <CommandMenu open={searchOpen} setOpen={setSearchOpen} notes={notes} noteId={null} />
+          <CommandMenu open={searchOpen} setOpen={(open) => setSearchOpen(open)} notes={notes} noteId={null} />
 
           {/* Notes list */}
           <div

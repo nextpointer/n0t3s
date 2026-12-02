@@ -197,7 +197,7 @@ export default function Page() {
       <CommandMenu
         open={!!searchOpen}
         openMode={searchOpen || undefined}
-        setOpen={(v) => setSearchOpen(typeof v === "function" ? (v(!!searchOpen) ? "commands" : false) : (v ? "commands" : false))}
+        setOpen={(open, mode) => setSearchOpen(open ? (mode ?? (searchOpen || "commands")) : false)}
         notes={notes}
         noteId={id}
       />
