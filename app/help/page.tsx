@@ -84,6 +84,8 @@ Select text, then use a shortcut (\`Ctrl+Shift+S/R/G/E/I/Q/P\`). The wand menuâ€
 
 \`Ctrl+P\` runs commands; \`Ctrl+O\` searches notes & tags (they hop while open).
 
+Open \`/new\` to create and jump straight into a new note.
+
 ---
 
 ## Export & layout

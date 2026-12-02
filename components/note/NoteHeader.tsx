@@ -13,7 +13,7 @@ import {
   navigationTargetAtom,
   discardEmptyNoteAtom,
 } from "@/store/noteAtom";
-import { transitionBack } from "@/lib/view-transition";
+import { transitionPush } from "@/lib/view-transition";
 
 /**
  * Top bar: a back arrow on the left, undo/redo and Settings on the right.
@@ -31,14 +31,14 @@ export const NoteHeader = memo(function NoteHeader({ temp }: { temp?: boolean })
 
   const handleBack = useCallback(async () => {
     if (await discardIfEmpty()) {
-      transitionBack(router, "/");
+      transitionPush(router, "/");
       return;
     }
     if (unsaved && !autoSave) {
       setTarget("/");
       setShowPrompt(true);
     } else {
-      transitionBack(router, "/");
+      transitionPush(router, "/");
     }
   }, [unsaved, autoSave, router, setTarget, setShowPrompt, discardIfEmpty]);
 
