@@ -249,7 +249,7 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="relative flex w-full flex-col items-start justify-start mt-30 text-start sm:mt-24 px-4 sm:px-0">
+      <div className="relative flex w-full flex-col items-start justify-start px-4 mt-19 text-start sm:mt-24 sm:px-0">
         <div className="mb-5 inline-flex items-center gap-1 rounded-full bg-foreground/[0.04] px-1.5 py-1 text-muted-foreground/70">
           <button
             type="button"
@@ -371,7 +371,7 @@ const NotesList = React.memo(function NotesList({
           N0T3S
         </h2>
 
-        <div className="flex flex-row items-center justify-start sm:justify-center w-full gap-3 mt-2 sm:w-auto sm:flex-row">
+        <div className="mt-2 flex w-full flex-row items-center justify-start gap-3 sm:w-auto">
           <Button
             variant="outline"
             onClick={() => transitionPush(router, "/help")}
