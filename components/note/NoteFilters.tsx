@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { ArrowUpDown, Funnel } from "lucide-react";
 
 export type NotesView = "list" | "grid" | "masonry";
+export type NotesOrder = "newest" | "oldest" | "title-asc" | "title-desc" | "chars-desc" | "chars-asc";
 
 function ViewIcon({ view, className }: { view: NotesView; className?: string }) {
   if (view === "list") {
@@ -56,8 +57,8 @@ const VIEW_OPTIONS: { id: NotesView; label: string }[] = [
 type Props = {
   loading: boolean;
   allTags: string[];
-  orderBy: "newest" | "oldest";
-  setOrderBy: (v: "newest" | "oldest") => void;
+  orderBy?: NotesOrder;
+  setOrderBy: (v: NotesOrder) => void;
   tagFilter: string;
   setTagFilter: (v: string) => void;
   openPalette: (mode: "commands" | "notes") => void;
@@ -165,19 +166,23 @@ const NotesFilters = React.memo(function NotesFilters({
 
         <Select
           value={orderBy}
-          onValueChange={(v) => setOrderBy(v as "newest" | "oldest")}
+          onValueChange={(v) => setOrderBy(v as NotesOrder)}
         >
           <SelectTrigger
-            aria-label="Sort notes"
-            title="Sort notes"
+            aria-label="Sort by"
+            title="Sort by"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.05] p-1 text-foreground/70 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1] [&>svg:last-child]:hidden"
           >
             <ArrowUpDown className="size-[15px]" aria-hidden="true" />
           </SelectTrigger>
           <SelectContent className="shadow-none">
             <SelectGroup>
-              <SelectItem value="newest">Newer first</SelectItem>
+              <SelectItem value="newest">Newest first</SelectItem>
               <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="title-asc">Title A–Z</SelectItem>
+              <SelectItem value="title-desc">Title Z–A</SelectItem>
+              <SelectItem value="chars-desc">Most characters</SelectItem>
+              <SelectItem value="chars-asc">Least characters</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -230,15 +235,19 @@ const NotesFilters = React.memo(function NotesFilters({
 
         <Select
           value={orderBy}
-          onValueChange={(v) => setOrderBy(v as "newest" | "oldest")}
+          onValueChange={(v) => setOrderBy(v as NotesOrder)}
         >
           <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full px-3 text-sm [&>svg]:size-3.5 [&>svg]:opacity-50">
-            <SelectValue placeholder="Sort" />
+            <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent className="shadow-none">
             <SelectGroup>
-              <SelectItem value="newest">Newer first</SelectItem>
+              <SelectItem value="newest">Newest first</SelectItem>
               <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="title-asc">Title A–Z</SelectItem>
+              <SelectItem value="title-desc">Title Z–A</SelectItem>
+              <SelectItem value="chars-desc">Most characters</SelectItem>
+              <SelectItem value="chars-asc">Least characters</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

@@ -18,10 +18,11 @@ import { createNote } from "@/lib/storage";
 import { getNoteTags } from "@/lib/tag-syntax";
 import { transitionPush } from "@/lib/view-transition";
 import { SolarIcon } from "@/lib/icons";
+import type { NotesOrder } from "@/components/note/NoteFilters";
 
 type Props = {
   notes: Note[];
-  orderBy: "newest" | "oldest";
+  orderBy?: NotesOrder;
   tagFilter: string;
   loading: boolean;
   view?: NoteCardView;
@@ -83,11 +84,19 @@ const NotesList = React.memo(function NotesList({
       if (t.includes("pin")) pinned.push(note);
       else rest.push(note);
     }
-    rest.sort((a, b) =>
-      orderBy === "newest"
-        ? b.createdAt - a.createdAt
-        : a.createdAt - b.createdAt,
-    );
+    const activeOrder = orderBy ?? "newest";
+    rest.sort((a, b) => {
+      if (activeOrder === "newest") return b.createdAt - a.createdAt;
+      if (activeOrder === "oldest") return a.createdAt - b.createdAt;
+      if (activeOrder === "title-asc" || activeOrder === "title-desc") {
+        const at = (a.title || "Untitled").toLowerCase();
+        const bt = (b.title || "Untitled").toLowerCase();
+        return activeOrder === "title-asc" ? at.localeCompare(bt) : bt.localeCompare(at);
+      }
+      const ac = (a.content?.length ?? 0) + (a.title?.length ?? 0);
+      const bc = (b.content?.length ?? 0) + (b.title?.length ?? 0);
+      return activeOrder === "chars-desc" ? bc - ac : ac - bc;
+    });
     const sorted = [...pinned, ...rest];
     return { sortedNotes: sorted, orderedIds: sorted.map((n) => n.id) };
   }, [notes, tagFilter, orderBy, tagsCache]);

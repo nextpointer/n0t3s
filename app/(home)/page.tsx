@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
-import NotesFilters, { type NotesView } from "@/components/note/NoteFilters";
+import NotesFilters, { type NotesOrder, type NotesView } from "@/components/note/NoteFilters";
 import NotesList from "@/components/note/NoteList";
 import { CommandMenu } from "@/components/CommandMenu";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -46,7 +46,7 @@ export default function Home() {
     if (typeof window === "undefined") return false;
     try { return localStorage.getItem("n0t3s:has-notes") === "1"; } catch { return false; }
   });
-  const [orderBy, setOrderBy] = useState<"newest" | "oldest">("newest");
+  const [orderBy, setOrderBy] = useState<NotesOrder | undefined>(undefined);
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [view, setView] = useAtom(notesViewAtom);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
