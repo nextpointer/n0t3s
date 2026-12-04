@@ -11,6 +11,7 @@ import { Button } from "../ui/button";
 import { createNote } from "@/lib/storage";
 import { getNoteTags } from "@/lib/tag-syntax";
 import { transitionPush } from "@/lib/view-transition";
+import { SolarIcon } from "@/lib/icons";
 
 type Props = {
   notes: Note[];
@@ -183,18 +184,19 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="flex w-full flex-col items-center justify-center px-4 mt-30 text-center sm:mt-24 select-none">
-        <h1 className="mb-4 text-3xl font-thin leading-tight tracking-tight text-foreground md:text-5xl text-balance ">
+      <div className="flex w-full flex-col items-start justify-start mt-30 text-start sm:mt-24 px-4 sm:px-0 select-none">
+        <h1 className="mb-4 text-3xl font-thin leading-tight tracking-tight text-foreground/30 md:text-5xl text-balance ">
           Your{" "}
-          <span className="bg-gradient-to-r from-primary via-purple-500 to-primary bg-[length:200%_auto] bg-clip-text text-transparent">
+          <span className="text-foreground/90">
             privacy
           </span>
           -first
           <br className="block sm:hidden" />{" "}
-          <span className="bg-gradient-to-r from-primary via-purple-500 to-primary bg-[length:200%_auto] bg-clip-text text-transparent">
+          <span className="text-foreground/90">
             AI
+
           </span>{" "}
-          <span className="bg-gradient-to-r from-primary via-purple-500 to-primary bg-[length:200%_auto]  bg-clip-text text-transparent">
+          <span className="text-foreground/90">
             markdown
           </span>{" "}
           note editor
@@ -203,12 +205,13 @@ const NotesList = React.memo(function NotesList({
           N0T3S
         </h2>
 
-        <div className="flex flex-row items-center justify-center w-full gap-3 mt-2 sm:w-auto sm:flex-row">
+        <div className="flex flex-row items-center justify-start sm:justify-center w-full gap-3 mt-2 sm:w-auto sm:flex-row">
           <Button variant="outline" onClick={() => transitionPush(router, "/help")} className="w-auto shadow-none">
-            Help : ?
+            Help
           </Button>
-          <Button onClick={handleNewNote} className="w-auto transition-shadow sm:w-auto ">
-            Create new Note : )
+          <Button onClick={handleNewNote} className="w-auto transition-shadow sm:w-auto gap-2">
+            <SolarIcon icon="add" className="size-4" />
+            Create first note
           </Button>
         </div>
       </div>

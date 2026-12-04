@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { SolarIcon } from "@/lib/icons";
+import { ThemeMorphIcon } from "@/components/ui/theme-morph-icon";
 
 export const ModeToggle = React.memo(function ModeToggle() {
   const [mounted, setMounted] = useState(false);
@@ -23,7 +23,7 @@ export const ModeToggle = React.memo(function ModeToggle() {
 
   return (
     <Button variant="outline" size="icon" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
-      <SolarIcon icon={resolvedTheme === "dark" ? "moon" : "sun"} className="size-[1.2rem]" />
+      <ThemeMorphIcon dark={resolvedTheme === "dark"} size={20} className="size-[1.2rem]" />
     </Button>
   );
 });

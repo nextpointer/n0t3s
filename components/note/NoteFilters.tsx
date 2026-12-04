@@ -60,7 +60,7 @@ type Props = {
   setOrderBy: (v: "newest" | "oldest") => void;
   tagFilter: string;
   setTagFilter: (v: string) => void;
-  setSearchOpen: (v: boolean) => void;
+  openPalette: (mode: "commands" | "notes") => void;
   view: NotesView;
   setView: (v: NotesView) => void;
 };
@@ -72,10 +72,11 @@ const NotesFilters = React.memo(function NotesFilters({
   setOrderBy,
   tagFilter,
   setTagFilter,
-  setSearchOpen,
+  openPalette,
   view,
   setView,
 }: Props) {
+  const mod = "⌘";
   if (loading)
     return (
       <>
@@ -83,19 +84,21 @@ const NotesFilters = React.memo(function NotesFilters({
           <div className="h-9 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
           <div className="h-9 w-9 shrink-0 rounded-full bg-muted animate-pulse" />
           <div className="h-9 w-9 shrink-0 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 w-9 shrink-0 rounded-full bg-muted animate-pulse" />
           <div className="h-9 w-[5.75rem] shrink-0 rounded-full bg-muted animate-pulse" />
         </div>
         <div className="hidden w-full items-center gap-2 sm:flex">
-          <div className="h-10 w-auto flex-1 rounded-full bg-muted animate-pulse" />
-          <div className="h-10 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
-          <div className="h-10 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
-          <div className="h-10 w-[7.25rem] shrink-0 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 w-[5.25rem] shrink-0 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 min-w-0 flex-1 rounded-full bg-muted animate-pulse" />
+          <div className="h-9 w-[7.25rem] shrink-0 rounded-full bg-muted animate-pulse" />
         </div>
       </>
     );
 
   const viewGroup = (
-    <div className="flex h-9 shrink-0 items-center gap-0.5 rounded-full border border-input bg-transparent p-1 sm:h-10" role="group" aria-label="View mode">
+    <div className="flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-foreground/[0.05] p-1 dark:bg-foreground/[0.07]" role="group" aria-label="View mode">
       {VIEW_OPTIONS.map((opt) => (
         <button
           key={opt.id}
@@ -107,8 +110,8 @@ const NotesFilters = React.memo(function NotesFilters({
           className={cn(
             "flex h-full w-7 items-center justify-center rounded-full transition-colors sm:w-8",
             view === opt.id
-              ? "bg-foreground/[0.09] text-foreground shadow-[0_0_0_1px_rgba(0,0,0,0.03)]"
-              : "text-muted-foreground/55 hover:text-foreground",
+              ? "bg-background text-foreground dark:bg-foreground/[0.12]"
+              : "text-muted-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground",
           )}
         >
           <ViewIcon view={opt.id} className="size-[15px] sm:size-4" />
@@ -119,24 +122,33 @@ const NotesFilters = React.memo(function NotesFilters({
 
   return (
     <>
-      {/* Phone: one row - large search, two filter icon buttons (view-like), view buttons */}
+      {/* Phone: one row - search, palette, filters, view */}
       <div className="flex w-full items-center gap-2 sm:hidden">
         <Button
-          onClick={() => setSearchOpen(true)}
-          variant="outline"
-          className="h-9 min-w-0 flex-1 justify-start rounded-full px-3"
+          onClick={() => openPalette("notes")}
+          variant="ghost"
+          className="h-9 min-w-0 flex-1 justify-start gap-1.5 rounded-full border-0 bg-foreground/[0.05] px-3 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
           aria-label="Search notes"
-          title="Search notes"
+          title={`Search notes (${mod}O)`}
         >
           <SolarIcon icon="search" className="size-4 shrink-0" />
-          <span className="ml-1.5 truncate text-[13px] text-muted-foreground">Search</span>
+          <span className="truncate text-[13px] text-muted-foreground">Search</span>
+        </Button>
+        <Button
+          onClick={() => openPalette("commands")}
+          variant="ghost"
+          className="h-9 shrink-0 justify-center rounded-full border-0 bg-foreground/[0.05] px-3 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
+          aria-label="Command palette"
+          title={`Command palette (${mod}P)`}
+        >
+          <SolarIcon icon="palette" className="size-4 shrink-0" />
         </Button>
 
         <Select value={tagFilter} onValueChange={setTagFilter}>
           <SelectTrigger
             aria-label="Filter by tag"
             title="Filter by tag"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-input bg-transparent p-1 text-foreground/70 shadow-none [&>svg:last-child]:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.05] p-1 text-foreground/70 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1] [&>svg:last-child]:hidden"
           >
             <Funnel className="size-[15px]" aria-hidden="true" />
           </SelectTrigger>
@@ -158,7 +170,7 @@ const NotesFilters = React.memo(function NotesFilters({
           <SelectTrigger
             aria-label="Sort notes"
             title="Sort notes"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-input bg-transparent p-1 text-foreground/70 shadow-none [&>svg:last-child]:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.05] p-1 text-foreground/70 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1] [&>svg:last-child]:hidden"
           >
             <ArrowUpDown className="size-[15px]" aria-hidden="true" />
           </SelectTrigger>
@@ -173,26 +185,36 @@ const NotesFilters = React.memo(function NotesFilters({
         {viewGroup}
       </div>
 
-      {/* Desktop/tablet: previous layout */}
+      {/* Desktop/tablet */}
       <div className="hidden w-full items-center gap-2 sm:flex">
         <Button
-          onClick={() => setSearchOpen(true)}
-          variant={"outline"}
-          className="h-10 w-auto shrink-0 rounded-full px-3 md:flex-1"
+          onClick={() => openPalette("notes")}
+          variant="ghost"
+          className="h-9 min-w-0 flex-1 justify-start gap-2 rounded-full border-0 bg-foreground/[0.05] px-3.5 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
           aria-label="Search notes"
-          title="Search notes"
+          title={`Search notes (${mod}O)`}
         >
           <SolarIcon icon="search" className="size-4 shrink-0" />
-          <span className="ml-1.5 hidden items-center gap-2 md:flex">
-            Search
-            <kbd className="rounded-md border border-border/50 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-              Ctrl+P
-            </kbd>
-          </span>
+          <span className="text-sm text-muted-foreground">Search</span>
+          <kbd className="ml-auto rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {mod}O
+          </kbd>
+        </Button>
+        <Button
+          onClick={() => openPalette("commands")}
+          variant="ghost"
+          className="h-9 shrink-0 justify-center gap-2 rounded-full border-0 bg-foreground/[0.05] px-4 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
+          aria-label="Command palette"
+          title={`Command palette (${mod}P)`}
+        >
+          <SolarIcon icon="palette" className="size-4 shrink-0" />
+          <kbd className="rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {mod}P
+          </kbd>
         </Button>
 
         <Select value={tagFilter} onValueChange={setTagFilter}>
-          <SelectTrigger className="h-10 min-w-0 flex-1 rounded-full px-3 text-sm [&>svg]:size-3.5 [&>svg]:opacity-50">
+          <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full px-3 text-sm [&>svg]:size-3.5 [&>svg]:opacity-50">
             <SelectValue placeholder="Tags" />
           </SelectTrigger>
           <SelectContent className="shadow-none">
@@ -210,7 +232,7 @@ const NotesFilters = React.memo(function NotesFilters({
           value={orderBy}
           onValueChange={(v) => setOrderBy(v as "newest" | "oldest")}
         >
-          <SelectTrigger className="h-10 min-w-0 flex-1 rounded-full px-3 text-sm [&>svg]:size-3.5 [&>svg]:opacity-50">
+          <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full px-3 text-sm [&>svg]:size-3.5 [&>svg]:opacity-50">
             <SelectValue placeholder="Sort" />
           </SelectTrigger>
           <SelectContent className="shadow-none">
@@ -221,7 +243,7 @@ const NotesFilters = React.memo(function NotesFilters({
           </SelectContent>
         </Select>
 
-        <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-full border border-input bg-transparent p-1" role="group" aria-label="View mode">
+        <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-foreground/[0.05] p-1 dark:bg-foreground/[0.07] p-1" role="group" aria-label="View mode">
           {VIEW_OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -233,8 +255,8 @@ const NotesFilters = React.memo(function NotesFilters({
               className={cn(
                 "flex h-full w-8 items-center justify-center rounded-full transition-colors",
                 view === opt.id
-                  ? "bg-foreground/[0.09] text-foreground shadow-[0_0_0_1px_rgba(0,0,0,0.03)]"
-                  : "text-muted-foreground/55 hover:text-foreground",
+                  ? "bg-background text-foreground dark:bg-foreground/[0.12]"
+                  : "text-muted-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground",
               )}
             >
               <ViewIcon view={opt.id} className="size-4" />

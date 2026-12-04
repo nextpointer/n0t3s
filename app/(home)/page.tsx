@@ -29,12 +29,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +50,7 @@ export default function Home() {
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [view, setView] = useAtom(notesViewAtom);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [searchMode, setSearchMode] = useState<"commands" | "notes">("notes");
 
   const handleViewChange = useCallback(
     (v: NotesView) => {
@@ -69,6 +64,7 @@ export default function Home() {
   // entry turns the list into selection mode.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const listScrollRef = useRef<HTMLDivElement | null>(null);
+  const starIconRef = useRef<{ startAnimation: () => void; stopAnimation: () => void } | null>(null);
 
   // Single source of truth for re-reading the store, so the tag aggregation
   // after a delete matches the initial load exactly.
@@ -150,9 +146,9 @@ export default function Home() {
     <>
       <title>n0t3s</title>
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
-        <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-5 sm:px-6 sm:pt-8">
+        <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6 md:border-x md:border-dashed md:border-border/60">
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between gap-3">
+          <div className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6">
             <h1 className="text-2xl font-semibold tracking-tight">N0T3S</h1>
             <div className="flex items-center gap-2">
               <ModeToggle />
@@ -168,8 +164,10 @@ export default function Home() {
                   href="https://github.com/nextpointer/n0t3s?tab=readme-ov-file#-n0t3s"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onMouseEnter={() => starIconRef.current?.startAnimation()}
+                  onMouseLeave={() => starIconRef.current?.stopAnimation()}
                 >
-                  <StarIcon size={16} className="text-yellow-400" aria-hidden="true" />
+                  <StarIcon ref={starIconRef} size={16} className="text-yellow-400" aria-hidden="true" />
                 </Link>
               </Button>
               {isPhone ? (
@@ -214,33 +212,24 @@ export default function Home() {
               ) : (
                 <div className="flex items-center">
                   <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => void handleNewTempNote()}
+                    className="h-9 w-9 rounded-l-xl rounded-r-none border-r-0"
+                    aria-label="New temp note"
+                    title="New temp note (24h)"
+                  >
+                    <SolarIcon icon="temp" className="size-4" />
+                  </Button>
+                  <Button
                     onClick={handleNewNote}
-                    className="h-9 rounded-l-xl rounded-r-none px-3 sm:px-4"
+                    size="icon"
+                    className="h-9 w-9 rounded-l-none rounded-r-xl"
                     aria-label="New note"
                     title="New note"
                   >
-                    <SolarIcon icon="add" className="size-4 sm:mr-1.5" />
-                    <span className="hidden sm:inline">New Note</span>
+                    <SolarIcon icon="add" className="size-4" />
                   </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="default"
-                        className="h-9 rounded-l-none rounded-r-xl border-l border-primary-foreground/20 px-2"
-                        aria-label="More note options"
-                        title="More note options"
-                      >
-                        <SolarIcon icon="chevronDown" className="size-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" alignOffset={-12} sideOffset={3} collisionPadding={12} className="rounded-xl">
-                      <DropdownMenuItem onSelect={() => void handleNewTempNote()} className="gap-2 rounded-lg">
-                        <SolarIcon icon="temp" className="size-4 text-muted-foreground/70" />
-                        New temp note
-                        <span className="ml-auto text-[10px] text-muted-foreground/60">24h</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
                 </div>
               )}
             </div>
@@ -257,7 +246,10 @@ export default function Home() {
                   setOrderBy={setOrderBy}
                   tagFilter={tagFilter}
                   setTagFilter={setTagFilter}
-                  setSearchOpen={setSearchOpen}
+                  openPalette={(mode) => {
+                    setSearchMode(mode);
+                    setSearchOpen(true);
+                  }}
                   view={view}
                   setView={handleViewChange}
                 />
@@ -274,7 +266,10 @@ export default function Home() {
                 setOrderBy={setOrderBy}
                 tagFilter={tagFilter}
                 setTagFilter={setTagFilter}
-                setSearchOpen={setSearchOpen}
+                openPalette={(mode) => {
+                  setSearchMode(mode);
+                  setSearchOpen(true);
+                }}
                 view={view}
                 setView={handleViewChange}
               />
@@ -283,7 +278,16 @@ export default function Home() {
             <div className="mt-8 sm:mt-12" />
           )}
 
-          <CommandMenu open={searchOpen} setOpen={(open) => setSearchOpen(open)} notes={notes} noteId={null} />
+          <CommandMenu
+            open={searchOpen}
+            openMode={searchMode}
+            setOpen={(open, mode) => {
+              if (mode) setSearchMode(mode);
+              setSearchOpen(open);
+            }}
+            notes={notes}
+            noteId={null}
+          />
 
           {/* Notes list */}
           <div
@@ -311,12 +315,12 @@ export default function Home() {
         {/* Bulk actions */}
         {selectedCount > 0 && (
           <div
-            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-auto max-w-md items-center justify-between gap-2 rounded-2xl border border-border/60 bg-popover px-3 py-2.5 shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-200 sm:inset-x-auto sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:justify-start sm:px-3"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-auto max-w-md items-center justify-between gap-2 rounded-2xl border border-border/60 bg-popover px-3 py-2.5 animate-in fade-in slide-in-from-bottom-4 duration-200 sm:inset-x-auto sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:justify-start sm:px-3"
             role="region"
             aria-label="Bulk actions"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary/12 px-1.5 text-[11px] font-semibold text-primary tabular-nums">
+              <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary/12 px-1.5 text-[11px] font-semibold text-foreground/80 tabular-nums">
                 {selectedCount}
               </span>
               <span className="text-xs font-medium text-foreground/80 whitespace-nowrap">selected</span>

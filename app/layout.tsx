@@ -71,8 +71,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${sm.variable} ${inter.variable} overflow-hidden`}>
-        <ThemeProvider
+      <body className={`${sm.variable} ${inter.variable}${inter.className} overflow-hidden`}>
+      <ThemeProvider
           attribute="class"
           // An explicit default would force every first visit to light; the
           // system theme is what the user actually chose. A manual toggle

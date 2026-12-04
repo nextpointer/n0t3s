@@ -121,7 +121,7 @@ const NoteCard = React.memo(function NoteCard({
       <div
         {...interactiveProps}
         className={cn(
-          "group/row relative flex cursor-pointer touch-pan-y select-none flex-col overflow-hidden rounded-xl border border-border/50 bg-card p-3 transition-colors hover:border-border hover:bg-accent/40 data-[selected=true]:border-primary/30 data-[selected=true]:bg-primary/[0.04] sm:p-3.5 dark:border-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+          "group/row relative flex cursor-pointer touch-pan-y select-none flex-col overflow-hidden rounded-xl bg-foreground/[0.03] p-3 transition-colors hover:bg-foreground/[0.06] data-[selected=true]:bg-primary/[0.08] sm:p-3.5 dark:bg-foreground/[0.04] dark:hover:bg-foreground/[0.07] dark:data-[selected=true]:bg-primary/[0.12]",
           view === "masonry"
             ? "mb-2 max-h-72 break-inside-avoid sm:mb-3 sm:max-h-80"
             : "h-full max-h-56 sm:max-h-64",
@@ -137,18 +137,21 @@ const NoteCard = React.memo(function NoteCard({
             onSelect(note.id, e.shiftKey);
           }}
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-2 top-2 hidden h-7 w-7 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+          className="group/check absolute right-2 top-2 hidden h-7 w-7 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
         >
           <span
             className={cn(
-              "flex size-4 items-center justify-center rounded-[4px] border bg-transparent transition-all",
+              "flex size-5 items-center justify-center rounded-full transition-all",
               selected
-                ? "border-transparent text-foreground/70 opacity-100"
-                : "border-foreground/40 text-transparent opacity-0 group-hover/row:opacity-30 group-focus-within/row:opacity-100",
+                ? "bg-primary/15 text-foreground/80 opacity-100 dark:bg-primary/20"
+                : "bg-transparent text-transparent opacity-0 group-hover/row:bg-foreground/[0.06] group-hover/row:opacity-100 group-hover/check:bg-foreground/[0.12]",
             )}
             aria-hidden="true"
           >
-            <SolarIcon icon="check" className="size-3" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-3" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" stroke="currentColor" opacity="0.35" strokeWidth="3.2" />
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
           </span>
         </button>
         <div className="flex min-w-0 items-start gap-1.5 pr-8">
@@ -193,24 +196,27 @@ const NoteCard = React.memo(function NoteCard({
           onSelect(note.id, e.shiftKey);
         }}
         onPointerDown={(e) => e.stopPropagation()}
-        className="mr-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+        className="group/check mr-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
       >
         <span
           className={cn(
-            "flex size-[18px] items-center justify-center rounded-[5px] border bg-transparent transition-all",
+            "flex size-5 items-center justify-center rounded-full transition-all",
             selected
-              ? "border-transparent text-foreground/70 opacity-100"
-              : "border-foreground/40 text-transparent opacity-0 group-hover/row:opacity-30 group-focus-within/row:opacity-100",
+              ? "bg-primary/15 text-foreground/80 opacity-100 dark:bg-primary/20"
+              : "bg-transparent text-transparent opacity-0 group-hover/row:bg-foreground/[0.06] group-hover/row:opacity-100 group-hover/check:bg-foreground/[0.12]",
           )}
           aria-hidden="true"
         >
-          <SolarIcon icon="check" className="size-3.5" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-3" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" stroke="currentColor" opacity="0.35" strokeWidth="3.2" />
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
         </span>
       </button>
 
       <div
         {...interactiveProps}
-        className="flex min-w-0 w-full cursor-pointer touch-pan-y select-none items-center justify-between gap-3 bg-transparent px-4 py-3.5 transition-colors hover:bg-foreground/[0.035] data-[selected=true]:bg-foreground/[0.055] sm:rounded-xl sm:px-3 sm:py-2.5"
+        className="flex min-w-0 w-full cursor-pointer touch-pan-y select-none items-center justify-between gap-3 bg-transparent px-4 py-3.5 transition-colors hover:bg-foreground/[0.035] data-[selected=true]:bg-primary/[0.08] sm:rounded-xl sm:px-3 sm:py-2.5 dark:data-[selected=true]:bg-primary/[0.12]"
       >
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {note.expiresAt ? (
