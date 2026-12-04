@@ -1,6 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { VirtualItem } from "@tanstack/react-virtual";
 import { Note } from "@/lib/types";
@@ -23,6 +29,27 @@ type Props = {
   onSelectionChange: (ids: Set<string>) => void;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
 };
+
+type HeroFormat = { bold?: boolean; italic?: boolean; strike?: boolean };
+type HeroCmd = "bold" | "italic" | "strike";
+
+// Each word of the hero headline. `accent` = brighter text, `br` = mobile-only line break after, `space` = trailing space.
+const HERO_TOKENS: {
+  id: string;
+  text: string;
+  opposite?: string;
+  accent?: boolean;
+  br?: boolean;
+  space?: boolean;
+}[] = [
+  { id: "your", text: "Your", space: true },
+  { id: "privacy", text: "privacy", opposite: "public", accent: true },
+  { id: "first", text: "-first", br: true, space: true },
+  { id: "ai", text: "AI", opposite: "manual", accent: true, space: true },
+  { id: "markdown", text: "markdown", accent: true, space: true },
+  { id: "note", text: "note", space: true },
+  { id: "editor", text: "editor" },
+];
 
 const NotesList = React.memo(function NotesList({
   notes,
@@ -56,13 +83,35 @@ const NotesList = React.memo(function NotesList({
       if (t.includes("pin")) pinned.push(note);
       else rest.push(note);
     }
-    rest.sort((a, b) => (orderBy === "newest" ? b.createdAt - a.createdAt : a.createdAt - b.createdAt));
+    rest.sort((a, b) =>
+      orderBy === "newest"
+        ? b.createdAt - a.createdAt
+        : a.createdAt - b.createdAt,
+    );
     const sorted = [...pinned, ...rest];
     return { sortedNotes: sorted, orderedIds: sorted.map((n) => n.id) };
   }, [notes, tagFilter, orderBy, tagsCache]);
   const selecting = selectedIds.size > 0;
 
   const lastAnchorRef = useRef<string | null>(null);
+  const heroRef = useRef<HTMLHeadingElement | null>(null);
+  const [heroFont, setHeroFont] = useState<"grotesk" | "mono" | "inter">(
+    "grotesk",
+  );
+  const [heroFmt, setHeroFmt] = useState<Record<string, HeroFormat>>({});
+
+  const applyHeroFormat = useCallback((cmd: HeroCmd) => {
+    const targetIds =
+      cmd === "strike"
+        ? (["privacy", "ai"] as const)
+        : (["privacy", "ai", "markdown"] as const);
+    setHeroFmt((prev) => {
+      const allOn = targetIds.every((id) => prev[id]?.[cmd]);
+      const next = { ...prev };
+      for (const id of targetIds) next[id] = { ...next[id], [cmd]: !allOn };
+      return next;
+    });
+  }, []);
 
   const toggleSelect = useCallback(
     (id: string) => {
@@ -83,7 +132,8 @@ const NotesList = React.memo(function NotesList({
         const to = orderedIds.indexOf(id);
         if (from !== -1 && to !== -1) {
           const next = new Set(selectedIds);
-          for (let i = Math.min(from, to); i <= Math.max(from, to); i++) next.add(orderedIds[i]);
+          for (let i = Math.min(from, to); i <= Math.max(from, to); i++)
+            next.add(orderedIds[i]);
           onSelectionChange(next);
           return;
         }
@@ -112,9 +162,12 @@ const NotesList = React.memo(function NotesList({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selecting, onSelectionChange]);
 
-  const navigateToNote = useCallback((id: string) => {
-    transitionPush(router, `/note/${id}`);
-  }, [router]);
+  const navigateToNote = useCallback(
+    (id: string) => {
+      transitionPush(router, `/note/${id}`);
+    },
+    [router],
+  );
 
   const handleNewNote = useCallback(async () => {
     const note = await createNote();
@@ -126,7 +179,10 @@ const NotesList = React.memo(function NotesList({
       return (
         <div className="grid grid-cols-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="rounded-xl border border-border/50 bg-card p-3 sm:p-3.5">
+            <div
+              key={idx}
+              className="rounded-xl border border-border/50 bg-card p-3 sm:p-3.5"
+            >
               <Skeleton className="h-4 w-4/5 rounded-md" />
               <Skeleton className="mt-2 h-3 w-full rounded-md" />
               <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
@@ -140,7 +196,10 @@ const NotesList = React.memo(function NotesList({
       return (
         <div className="columns-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:columns-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="mb-2 break-inside-avoid rounded-xl border border-border/50 bg-card p-3 sm:mb-3 sm:p-3.5">
+            <div
+              key={idx}
+              className="mb-2 break-inside-avoid rounded-xl border border-border/50 bg-card p-3 sm:mb-3 sm:p-3.5"
+            >
               <Skeleton className="h-4 w-4/5 rounded-md" />
               <Skeleton className="mt-2 h-3 w-full rounded-md" />
               <Skeleton className="mt-1.5 h-3 w-5/6 rounded-md" />
@@ -154,9 +213,15 @@ const NotesList = React.memo(function NotesList({
     return (
       <div className="flex flex-col">
         {Array.from({ length: 8 }).map((_, idx) => (
-          <div key={idx} className="flex w-full items-center pb-0.5 sm:px-1 [content-visibility:auto] [contain-intrinsic-size:auto_52px]">
+          <div
+            key={idx}
+            className="flex w-full items-center pb-0.5 sm:px-1 [content-visibility:auto] [contain-intrinsic-size:auto_52px]"
+          >
             {/* Desktop checkbox placeholder - matches NoteCard */}
-            <div className="mr-1 hidden h-8 w-8 shrink-0 items-center justify-center sm:flex" aria-hidden="true">
+            <div
+              className="mr-1 hidden h-8 w-8 shrink-0 items-center justify-center sm:flex"
+              aria-hidden="true"
+            >
               <div className="size-[18px] rounded-[5px]" />
             </div>
             <div className="flex min-w-0 w-full items-center justify-between gap-3 px-4 py-3.5 sm:rounded-xl sm:px-3 sm:py-2.5">
@@ -184,32 +249,140 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="flex w-full flex-col items-start justify-start mt-30 text-start sm:mt-24 px-4 sm:px-0 select-none">
-        <h1 className="mb-4 text-3xl font-thin leading-tight tracking-tight text-foreground/30 md:text-5xl text-balance ">
-          Your{" "}
-          <span className="text-foreground/90">
-            privacy
-          </span>
-          -first
-          <br className="block sm:hidden" />{" "}
-          <span className="text-foreground/90">
-            AI
-
-          </span>{" "}
-          <span className="text-foreground/90">
-            markdown
-          </span>{" "}
-          note editor
+      <div className="relative flex w-full flex-col items-start justify-start mt-30 text-start sm:mt-24 px-4 sm:px-0">
+        <div className="mb-5 inline-flex items-center gap-1 rounded-full bg-foreground/[0.04] px-1.5 py-1 text-muted-foreground/70">
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              applyHeroFormat("bold");
+            }}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              ["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.bold)
+                ? "bg-foreground/[0.07] text-foreground/80"
+                : ""
+            }`}
+            aria-label="Bold"
+            aria-pressed={["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.bold)}
+            title="Bold"
+          >
+            <SolarIcon icon="bold" className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              applyHeroFormat("italic");
+            }}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              ["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.italic)
+                ? "bg-foreground/[0.07] text-foreground/80"
+                : ""
+            }`}
+            aria-label="Italic"
+            aria-pressed={["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.italic)}
+            title="Italic"
+          >
+            <SolarIcon icon="italic" className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              applyHeroFormat("strike");
+            }}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              ["privacy", "ai"].every((id) => heroFmt[id]?.strike)
+                ? "bg-foreground/[0.07] text-foreground/80"
+                : ""
+            }`}
+            aria-label="Strikethrough"
+            aria-pressed={["privacy", "ai"].every((id) => heroFmt[id]?.strike)}
+            title="Strikethrough"
+          >
+            <SolarIcon icon="strike" className="size-3.5" />
+          </button>
+          <div className="mx-1 h-4 w-px bg-foreground/10" />
+          <div className="flex items-center gap-0.5">
+            {(
+              [
+                { id: "grotesk", label: "Grotesk" },
+                { id: "mono", label: "Mono" },
+                { id: "inter", label: "Inter" },
+              ] as const
+            ).map((font) => (
+              <button
+                key={font.id}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setHeroFont(font.id);
+                }}
+                className={`inline-flex h-7 items-center justify-center rounded-full px-2.5 text-[10px] font-medium tracking-wide transition-all ${
+                  heroFont === font.id
+                    ? "bg-foreground/[0.07] text-foreground/80"
+                    : "text-muted-foreground/70 hover:bg-foreground/[0.05] hover:text-foreground/80"
+                }`}
+                aria-label={`${font.label} font`}
+                aria-pressed={heroFont === font.id}
+                title={`${font.label} font`}
+              >
+                {font.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <h1
+          ref={heroRef}
+          className={`mb-4 text-3xl leading-tight tracking-tight text-foreground/30 md:text-5xl text-balance outline-none ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          style={{
+            fontFamily:
+              heroFont === "mono"
+                ? "var(--space-mono), ui-monospace, monospace"
+                : heroFont === "inter"
+                  ? "var(--font-inter), Inter, ui-sans-serif, sans-serif"
+                  : "var(--font-space-grotesk), 'Space Grotesk', ui-sans-serif, sans-serif",
+          }}
+        >
+          {HERO_TOKENS.map((tok) => {
+            const f = heroFmt[tok.id];
+            const struck = tok.id !== "markdown" && Boolean(f?.strike);
+            const label = struck && tok.opposite ? tok.opposite : tok.text;
+            return (
+              <React.Fragment key={tok.id}>
+                <span
+                  data-word={tok.id}
+                  className={[
+                    tok.accent ? "text-foreground/90" : "",
+                    struck ? "line-through" : "",
+                    f?.bold ? "font-bold" : "",
+                    f?.italic ? "italic" : "",
+                  ].join(" ")}
+                >
+                  {label}
+                </span>
+                {tok.br && <br className="block sm:hidden" />}
+                {tok.space && " "}
+              </React.Fragment>
+            );
+          })}
         </h1>
-        <h2 className="absolute -bottom-8 md:-bottom-10 opacity-25 text-9xl md:text-[12rem] bg-gradient-to-b from-foreground to-transparent bg-clip-text text-transparent select-none">
+        <h2 className="pointer-events-none fixed inset-x-0 -bottom-3 text-center opacity-25 text-9xl leading-none md:-bottom-6 md:text-[12rem] bg-gradient-to-b from-foreground to-transparent bg-clip-text text-transparent select-none">
           N0T3S
         </h2>
 
         <div className="flex flex-row items-center justify-start sm:justify-center w-full gap-3 mt-2 sm:w-auto sm:flex-row">
-          <Button variant="outline" onClick={() => transitionPush(router, "/help")} className="w-auto shadow-none">
+          <Button
+            variant="outline"
+            onClick={() => transitionPush(router, "/help")}
+            className="w-auto shadow-none"
+          >
             Help
           </Button>
-          <Button onClick={handleNewNote} className="w-auto transition-shadow sm:w-auto gap-2">
+          <Button
+            onClick={handleNewNote}
+            className="w-auto transition-shadow sm:w-auto gap-2"
+          >
             <SolarIcon icon="add" className="size-4" />
             Create first note
           </Button>
@@ -292,7 +465,10 @@ function VirtualizedNotesList({
   const items = rowVirtualizer.getVirtualItems();
 
   return (
-    <div className="relative w-full max-w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
+    <div
+      className="relative w-full max-w-full"
+      style={{ height: rowVirtualizer.getTotalSize() }}
+    >
       {items.map((virtualRow: VirtualItem) => {
         const note = notes[virtualRow.index];
         if (!note) return null;

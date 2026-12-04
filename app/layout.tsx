@@ -49,6 +49,8 @@ export const viewport: Viewport = {
 
 const sg = Space_Grotesk({
   subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
 });
 
 const sm = Space_Mono({
@@ -71,7 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${sm.variable} ${inter.variable}${inter.className} overflow-hidden`}>
+      <body className={`${sg.variable} ${sm.variable} ${inter.variable} ${inter.className} overflow-hidden`}>
       <ThemeProvider
           attribute="class"
           // An explicit default would force every first visit to light; the
