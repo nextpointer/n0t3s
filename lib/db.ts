@@ -1,12 +1,19 @@
 // Lightweight IndexedDB wrapper — async, non-blocking storage
 // Replaces synchronous localStorage for 60fps main thread
 
+// One connection is reused for the whole session. Opening a fresh IndexedDB
+// connection per operation cost a few ms each and could exhaust the browser's
+// per-origin connection pool under rapid writes.
+
 const DB_NAME = "n0t3s";
 const DB_VERSION = 1;
 const STORE_NAME = "notes";
 
+let dbPromise: Promise<IDBDatabase> | null = null;
+
 function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -14,9 +21,25 @@ function openDB(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      // Drop the cached handle if the browser closes it (version change,
+      // storage eviction), so the next operation reopens cleanly.
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      db.onclose = () => {
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      dbPromise = null;
+      reject(request.error);
+    };
   });
+  return dbPromise;
 }
 
 export async function dbGetAll<T>(): Promise<T[]> {

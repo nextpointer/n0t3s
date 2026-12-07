@@ -74,14 +74,30 @@ export const NEW_NOTE_CONTENT = "";
 /** Set when a note is created, consumed once by the note page. */
 const NEW_NOTE_FLAG = "n0t3s:new-note";
 
+/**
+ * Cached "does the library have notes" hint, read by the home page before
+ * IndexedDB loads so it can skip the landing entrance on a return visit.
+ */
+export const HAS_NOTES_HINT_KEY = "n0t3s:has-notes";
+
+/** Keeps the home page's landing gate honest when a note is created elsewhere. */
+export function markNoteLibraryNonEmpty(): void {
+  try {
+    localStorage.setItem(HAS_NOTES_HINT_KEY, "1");
+  } catch {
+    // localStorage unavailable — the hint simply stays unknown.
+  }
+}
+
 export const TEMP_NOTE_MS = 24 * 60 * 60 * 1000;
 
-export async function createNote(
-  title = "",
-  opts?: { temp?: boolean },
-): Promise<Note> {
+/**
+ * Builds a brand new note in memory without touching storage. Callers that
+ * navigate immediately can cache it, go, and persist afterwards.
+ */
+export function buildNote(title = "", opts?: { temp?: boolean }): Note {
   const now = Date.now();
-  const note: Note = {
+  return {
     id: crypto.randomUUID(),
     title,
     content: NEW_NOTE_CONTENT,
@@ -90,13 +106,25 @@ export async function createNote(
     updatedAt: now,
     ...(opts?.temp ? { expiresAt: now + TEMP_NOTE_MS } : {}),
   };
-  await addNote(note);
+}
+
+/** Same-tab signal telling the note page to focus/select the title. */
+export function markNewNoteFlag(): void {
   try {
-    // Same-tab signal only: the note page reads and clears it.
     sessionStorage.setItem(NEW_NOTE_FLAG, "1");
   } catch {
     // sessionStorage unavailable — the note simply opens without pre-select.
   }
+}
+
+export async function createNote(
+  title = "",
+  opts?: { temp?: boolean },
+): Promise<Note> {
+  const note = buildNote(title, opts);
+  await addNote(note);
+  markNewNoteFlag();
+  markNoteLibraryNonEmpty();
   return note;
 }
 

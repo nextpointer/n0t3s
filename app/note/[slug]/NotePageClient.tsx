@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSetAtom, useAtomValue, useAtom } from "jotai";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,8 @@ import {
   search,
   viewModeAtom,
 } from "@/store/noteAtom";
-import { getNotes } from "@/lib/storage";
+import { getNote, getNotes } from "@/lib/storage";
+import { getCachedNote, peekCachedNote } from "@/lib/note-cache";
 import { getNoteTags } from "@/lib/tag-syntax";
 import { useNoteOperations } from "@/hooks/useNoteOperations";
 import { Note } from "@/lib/types";
@@ -41,7 +42,11 @@ export default function Page() {
    * CRITICAL: This prevents race conditions by ensuring
    * component doesn't render until note is fully loaded
    */
-  const [loadedNote, setLoadedNote] = useState<Note | null>(null);
+  const [loadedNote, setLoadedNote] = useState<Note | null>(() =>
+    id ? (peekCachedNote(id) ?? null) : null,
+  );
+  // The note currently open, read by the deferred discard cleanup.
+  const activeNoteIdRef = useRef<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [searchOpen, setSearchOpen] = useAtom(search);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -89,33 +94,47 @@ export default function Page() {
     if (!id || !storageReady) return;
 
     let cancelled = false;
-    setPageLoading(true);
 
-    // This ensures conditional render shows loader
-    setLoadedNote(null);
-    setNotFound(false);
+    // A note created at /new (or opened earlier this session) is already in
+    // memory. Show it on this tick instead of blanking the page for an
+    // IndexedDB round-trip.
+    const cached = getCachedNote(id);
+    if (cached) {
+      setViewMode("edit");
+      initializeNote(cached);
+      setLoadedNote(cached);
+      setNotFound(false);
+      setPageLoading(false);
+    } else {
+      setPageLoading(true);
+      // This ensures conditional render shows loader
+      setLoadedNote(null);
+      setNotFound(false);
+    }
 
-    // Load note from storage
-    getNotes().then((data) => {
+    // Read this one record (cache-first) instead of scanning every note.
+    getNote(id).then((foundNote) => {
       if (cancelled) return;
-      const foundNote = data.find((n) => n.id === id);
-
-      if (foundNote) {
+      if (!foundNote) {
+        // Unknown/deleted id — stop spinning and say so.
+        setNotFound(true);
+        setPageLoading(false);
+        return;
+      }
+      // The cached copy was already rendered above; re-initialising would
+      // clobber anything typed while this resolved.
+      if (!cached) {
         setViewMode("edit");
         initializeNote(foundNote);
         setLoadedNote(foundNote);
-      } else {
-        // Unknown/deleted id — stop spinning and say so.
-        setNotFound(true);
       }
-
-      // Suggestions for the #autocomplete: inline tags plus the legacy
-      // field (until the migration folds it into content).
-      setAllTags(
-        Array.from(new Set(data.flatMap((n) => getNoteTags(n)))),
-      );
-
       setPageLoading(false);
+    });
+
+    // Suggestions for the #autocomplete: inline tags plus the legacy field
+    // (until the migration folds it into content). Not on the open path.
+    getNotes().then((data) => {
+      if (!cancelled) setAllTags(Array.from(new Set(data.flatMap((n) => getNoteTags(n)))));
     });
 
     return () => {
@@ -135,8 +154,15 @@ export default function Page() {
    */
   useEffect(() => {
     if (!id) return;
+    activeNoteIdRef.current = id;
     return () => {
-      void discardIfEmpty(id);
+      if (activeNoteIdRef.current === id) activeNoteIdRef.current = null;
+      // Defer by a microtask: React's dev double-invoke runs cleanup and then
+      // the setup again, which would otherwise delete a freshly created note
+      // right after it opens. Only discard if this note is still not open.
+      queueMicrotask(() => {
+        if (activeNoteIdRef.current !== id) void discardIfEmpty(id);
+      });
     };
   }, [id, discardIfEmpty]);
 

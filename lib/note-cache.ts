@@ -22,6 +22,11 @@ export function getCachedNote(id: string): Note | undefined {
   return n;
 }
 
+/** Reads without touching LRU order (safe in render). */
+export function peekCachedNote(id: string): Note | undefined {
+  return cache.get(id);
+}
+
 export function primeNoteCache(note: Note | undefined) {
   if (!note || !note.id) return;
   touch(note.id, note);
