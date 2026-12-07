@@ -28,6 +28,7 @@ import { EditorToolbar, type ToolbarEditor } from "./EditorToolbar";
 import { TagAutocomplete } from "./TagAutocomplete";
 import { WikiLinkAutocomplete } from "./WikiLinkAutocomplete";
 import { registerNoteEditor } from "@/lib/editor-registry";
+import { nativeHistory } from "@/lib/editor-history";
 import { rememberEditorSelection, captureEditorSelection, applyToSelection, applyReplacementToEditor, type EditorSelection } from "@/lib/ai-selection";
 import { UseAIActions } from "@/hooks/useAIActions";
 import { useIsPhone } from "@/hooks/use-is-phone";
@@ -869,6 +870,29 @@ export const NoteContent = memo(
     }, [toggleReadMode]);
 
     /**
+     * Read mode hides the textarea, so Ctrl/Cmd+Z never reaches it and the
+     * browser's undo targets the page instead. While the note is in preview
+     * (and no editable field owns focus), route the standard undo/redo
+     * gestures through the same native-history helper as the toolbar arrows,
+     * so an AI rewrite made from read mode can still be walked back.
+     */
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if (e.key.toLowerCase() !== "z") return;
+        if (editorRef.current?.container?.dataset.mode !== "preview") return;
+        const active = document.activeElement as HTMLElement | null;
+        if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) return;
+        // Never reach behind an open dialog/palette to edit the note.
+        if (document.querySelector("[role='dialog']")) return;
+        e.preventDefault();
+        nativeHistory(e.shiftKey ? "redo" : "undo");
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }, []);
+
+    /**
      * The command palette's Insert commands (date, time, code block,
      * horizontal line) splice at the caret. NoteContent owns the editor,
      * so the palette asks via a window event and this effect answers —
@@ -1198,6 +1222,16 @@ export const NoteContent = memo(
       const currentEditorValue = editorRef.current.getValue();
       if (externalContent === currentEditorValue) return;
 
+      // A debounced editor→atom sync scheduled before this rewrite would fire
+      // afterwards and push the pre-AI text back into the atom, which this
+      // effect would then re-apply over the AI output. The rewrite supersedes
+      // whatever was still pending.
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current);
+        syncTimeoutRef.current = undefined;
+        isTypingRef.current = false;
+      }
+
       const instance = editorRef.current;
       isExternalUpdateRef.current = true;
 
@@ -1214,40 +1248,55 @@ export const NoteContent = memo(
           try { instance.setValue(externalContent); } catch {}
           return;
         }
-        if (!titleFocused) {
-          try { ta.focus({ preventScroll: true }); } catch {}
+        // Read mode hides the textarea, and execCommand cannot edit a hidden
+        // element: it silently fell through to setRangeText, which bypasses
+        // the undo stack. Reveal the editor for the splice, then restore.
+        const container = instance.container as HTMLElement | undefined;
+        const inPreview = container?.dataset.mode === "preview";
+        if (inPreview) {
+          try { instance.showNormalEditMode?.(); } catch {}
         }
-        try { ta.setSelectionRange(0, ta.value.length); } catch {}
-        let ok = false;
         try {
-          ok =
-            externalContent === ""
-              ? document.execCommand("delete")
-              : document.execCommand("insertText", false, externalContent);
-        } catch {
-          ok = false;
-        }
-        if (!ok || ta.value !== externalContent) {
-          // Retry via range replacement (adds to undo stack in modern browsers).
-          try {
-            if (!titleFocused) {
-              try { ta.focus({ preventScroll: true }); } catch {}
-            }
-            ta.setSelectionRange(0, ta.value.length);
-            ta.setRangeText(externalContent, 0, ta.value.length, "end");
-            ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: externalContent }));
-            ok = ta.value === externalContent;
-          } catch {
-            ok = ta.value === externalContent;
+          if (!titleFocused) {
+            try { ta.focus({ preventScroll: true }); } catch {}
           }
-        }
-        if (ta.value !== externalContent) {
-          // Last resort only: keeps content correct but native undo is lost.
-          ta.value = externalContent;
-          ta.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        if (!titleFocused) {
-          try { ta.focus({ preventScroll: true }); } catch {}
+          try { ta.setSelectionRange(0, ta.value.length); } catch {}
+          let ok = false;
+          try {
+            ok =
+              externalContent === ""
+                ? document.execCommand("delete")
+                : document.execCommand("insertText", false, externalContent);
+          } catch {
+            ok = false;
+          }
+          if (!ok || ta.value !== externalContent) {
+            // Retry via range replacement. Content stays correct, but this
+            // path does not add an entry to the native undo stack.
+            try {
+              if (!titleFocused) {
+                try { ta.focus({ preventScroll: true }); } catch {}
+              }
+              ta.setSelectionRange(0, ta.value.length);
+              ta.setRangeText(externalContent, 0, ta.value.length, "end");
+              ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: externalContent }));
+              ok = ta.value === externalContent;
+            } catch {
+              ok = ta.value === externalContent;
+            }
+          }
+          if (ta.value !== externalContent) {
+            // Last resort only: keeps content correct but native undo is lost.
+            ta.value = externalContent;
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          if (!titleFocused) {
+            try { ta.focus({ preventScroll: true }); } catch {}
+          }
+        } finally {
+          if (inPreview) {
+            try { instance.showPreviewMode?.(); } catch {}
+          }
         }
         // Keep OverType's internal state/preview in sync with the textarea.
         try { instance.updatePreview?.(); } catch {}

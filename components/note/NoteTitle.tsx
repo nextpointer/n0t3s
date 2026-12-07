@@ -78,6 +78,20 @@ export const NoteTitle = memo(function NoteTitle({ temp }: { temp?: boolean }) {
       .replace(/\s+/g, " ")
       .trim();
     if (!clean) return;
+    const input = titleInputRef.current;
+    if (input) {
+      try {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(0, input.value.length);
+        // Native command keeps the title field's own undo stack intact; a
+        // plain setTitle() writes the DOM value directly and wipes it, which
+        // made a generated title impossible to undo. The input event also
+        // drives handleChange, so state/unsaved still update.
+        if (document.execCommand("insertText", false, clean)) return;
+      } catch {
+        // fall through to the state update
+      }
+    }
     setTitle(clean);
     isNewNoteRef.current = false;
     checkUnsaved();

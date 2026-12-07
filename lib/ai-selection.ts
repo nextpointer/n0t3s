@@ -1,4 +1,5 @@
 import { getNoteEditor } from "@/lib/editor-registry";
+import { withEditableTextarea } from "@/lib/editor-history";
 
 export type EditorSelection = { text: string; start: number; end: number; base: string };
 
@@ -44,34 +45,41 @@ export function applyToSelection(sel: EditorSelection, replacement: string): str
 export function applyReplacementToEditor(sel: EditorSelection, replacement: string): string | null {
   const editor = getNoteEditor();
   const ta = editor?.textarea as HTMLTextAreaElement | undefined;
-  if (!ta) return null;
+  if (!editor || !ta) return null;
   // Positions are only valid against the same base content.
   if (ta.value !== sel.base) return null;
   try {
-    try { ta.focus({ preventScroll: true }); } catch {}
-    ta.setSelectionRange(sel.start, sel.end);
-    let ok = false;
-    try {
-      // Native command keeps the browser/textarea undo stack intact.
-      ok = document.execCommand("insertText", false, replacement);
-    } catch {
-      ok = false;
-    }
-    if (!ok) {
+    // Read mode hides the textarea; withEditableTextarea renders it for the
+    // command so the splice stays on the native undo stack in every mode.
+    const next = withEditableTextarea((textarea) => {
+      textarea.setSelectionRange(sel.start, sel.end);
+      let ok = false;
       try {
-        ta.setRangeText(replacement, sel.start, sel.end, "end");
-        ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: replacement }));
-        ok = true;
+        // Native command keeps the browser/textarea undo stack intact.
+        ok = document.execCommand("insertText", false, replacement);
       } catch {
         ok = false;
       }
-    }
-    if (!ok) return null;
-    try { ta.focus({ preventScroll: true }); } catch {}
-    try { (editor as unknown as { updatePreview?: () => void } | null)?.updatePreview?.(); } catch {}
+      if (!ok) {
+        try {
+          textarea.setRangeText(replacement, sel.start, sel.end, "end");
+          textarea.dispatchEvent(
+            new InputEvent("input", { bubbles: true, inputType: "insertText", data: replacement }),
+          );
+          ok = true;
+        } catch {
+          ok = false;
+        }
+      }
+      return ok ? textarea.value : null;
+    });
+    if (next == null) return null;
+    try {
+      editor.updatePreview?.();
+    } catch {}
     window.dispatchEvent(new CustomEvent("note:history"));
     window.dispatchEvent(new CustomEvent("note:ai-applied"));
-    return ta.value;
+    return next;
   } catch {
     return null;
   }
