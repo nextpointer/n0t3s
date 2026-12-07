@@ -2,13 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { addNote, buildNote, markNewNoteFlag, markNoteLibraryNonEmpty } from "@/lib/storage";
+import { buildNote, markNewNoteFlag, markNoteLibraryNonEmpty } from "@/lib/storage";
 import { primeNoteCache } from "@/lib/note-cache";
 
 /**
  * Fast note creation: the note is built and cached synchronously, then the
- * route changes on the same tick. The note page reads it from memory, so
- * nothing here waits on IndexedDB.
+ * route changes on the same tick. Nothing here waits on IndexedDB.
+ *
+ * The note is deliberately not written to disk yet. An untouched note has
+ * nothing worth keeping, so it lives only in memory until the first edit is
+ * saved (autosave or the save prompt) - reloading or closing the tab before
+ * then leaves no empty "Untitled" note behind, and leaving the page discards
+ * it via the note page's empty-note cleanup.
  */
 export default function NewNotePage() {
   const router = useRouter();
@@ -22,14 +27,10 @@ export default function NewNotePage() {
     // Warm the in-memory cache the note page reads from.
     primeNoteCache(note);
     markNewNoteFlag();
-    // The library is no longer empty: returning home skips the landing
+    // The user is in the note flow now: returning home skips the landing
     // entrance and paints the list immediately.
     markNoteLibraryNonEmpty();
     router.replace(`/note/${note.id}`);
-
-    // Persist right away, off the navigation path. This transaction is
-    // created before any autosave one, so it can never land after newer edits.
-    void addNote(note).catch(() => {});
   }, [router]);
 
   return <div className="h-dvh w-full bg-background" aria-hidden="true" />;
