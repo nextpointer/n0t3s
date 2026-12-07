@@ -21,6 +21,8 @@ import { SolarIcon } from "@/lib/icons";
 import { motion } from "motion/react";
 import BlurText from "@/components/ui/blur-text";
 import { LANDING_BLUR, LANDING_EASE, LANDING_REVEAL } from "@/lib/landing-reveal";
+import { useTheme } from "next-themes";
+import { useIsPhone } from "@/hooks/use-is-phone";
 import type { NotesOrder } from "@/components/note/NoteFilters";
 
 type Props = {
@@ -147,6 +149,52 @@ const NotesList = React.memo(function NotesList({
     "grotesk",
   );
   const [heroFmt, setHeroFmt] = useState<Record<string, HeroFormat>>({});
+
+  // Editor demo on the landing: theme-matched clip, lighter file on phones.
+  const { resolvedTheme } = useTheme();
+  const isPhone = useIsPhone();
+  const demoTheme = resolvedTheme === "light" ? "light" : "dark";
+  const demoVariant = isPhone ? "phone" : "desktop";
+  const demoSrc = `/demo/editor-${demoTheme}-${demoVariant}.mp4`;
+  const demoPoster = `/demo/editor-${demoTheme}-${demoVariant}.webp`;
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoTimeRef = useRef(0);
+
+  // Remember the playback position so a theme (or phone/desktop) swap can
+  // resume the other clip at the same timestamp instead of restarting it.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const save = () => { videoTimeRef.current = video.currentTime; };
+    video.addEventListener("timeupdate", save);
+    return () => {
+      // `video` is the element this effect ran for, even after the keyed
+      // remount, so the outgoing clip's position is what gets stored.
+      save();
+      video.removeEventListener("timeupdate", save);
+    };
+  }, [demoSrc]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    // React omits the `muted` attribute from server markup, which blocks
+    // autoplay; set it here and respect reduced-motion by keeping the poster.
+    video.muted = true;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const resume = videoTimeRef.current;
+    const start = () => {
+      if (resume > 0) {
+        const end = Number.isFinite(video.duration) ? Math.max(0, video.duration - 0.2) : resume;
+        try { video.currentTime = Math.min(resume, end); } catch {}
+      }
+      if (reduce) video.pause();
+      else void video.play().catch(() => {});
+    };
+    if (video.readyState >= 1) start();
+    else video.addEventListener("loadedmetadata", start, { once: true });
+    return () => video.removeEventListener("loadedmetadata", start);
+  }, [demoSrc]);
 
   const applyHeroFormat = useCallback((cmd: HeroCmd) => {
     const targetIds = cmd === "strike" ? STRIKE_IDS : FORMAT_IDS;
@@ -340,12 +388,12 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="relative flex w-full flex-col items-center justify-start px-4 mt-19 text-center sm:mt-24 sm:px-0">
+      <div className="relative flex min-h-full w-full flex-col items-center justify-center px-4 text-center sm:justify-start sm:px-0">
         <motion.div
           className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
           initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: LANDING_REVEAL.eyebrow / 1000, duration: 0.9, ease: LANDING_EASE }}
+          transition={{ delay: LANDING_REVEAL.eyebrow / 1000, duration: 0.35, ease: LANDING_EASE }}
         >
           <button
             type="button"
@@ -430,7 +478,7 @@ const NotesList = React.memo(function NotesList({
         </motion.div>
         <h1
           ref={heroRef}
-          className={`mb-2 w-full text-center text-3xl leading-tight text-foreground/30 md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          className={`mb-2 w-full text-center text-3xl leading-[1.1] text-foreground/30 md:text-6xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
@@ -461,7 +509,7 @@ const NotesList = React.memo(function NotesList({
           />
         </h1>
         <p
-          className="mb-5 w-full whitespace-nowrap text-center text-[10px] leading-relaxed text-muted-foreground/60 min-[360px]:text-[11px] sm:text-sm md:text-base"
+          className="mb-8 w-full whitespace-nowrap text-center text-[10px] leading-relaxed text-muted-foreground/60 min-[360px]:text-[11px] sm:text-sm md:text-base"
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
@@ -475,27 +523,18 @@ const NotesList = React.memo(function NotesList({
             direction="bottom"
             delay={LANDING_BLUR.sublineStagger}
             startDelay={LANDING_REVEAL.subline}
-            stepDuration={LANDING_BLUR.stepDuration}
+            stepDuration={LANDING_BLUR.sublineStepDuration}
             blur={4}
             distance={6}
             className="justify-center"
             style={{ flexWrap: "nowrap" }}
           />
         </p>
-        <motion.h2
-          className="pointer-events-none fixed inset-x-0 -bottom-3 text-center text-9xl leading-none md:-bottom-10 md:text-[12rem] bg-gradient-to-b from-foreground/30 to-transparent bg-clip-text text-transparent select-none"
-          initial={{ opacity: 0, filter: "blur(14px)" }}
-          animate={{ opacity: 0.1, filter: "blur(0px)" }}
-          transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 1.1, ease: "easeOut" }}
-        >
-          N0T3S
-        </motion.h2>
-
         <motion.div
-          className="mt-2 flex w-full flex-row items-center justify-center gap-3 sm:w-auto"
+          className="flex w-full flex-row items-center justify-center gap-3 sm:w-auto"
           initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: LANDING_REVEAL.buttons / 1000, duration: 0.9, ease: LANDING_EASE }}
+          transition={{ delay: LANDING_REVEAL.buttons / 1000, duration: 0.35, ease: LANDING_EASE }}
         >
           <Button
             variant="outline"
@@ -512,6 +551,35 @@ const NotesList = React.memo(function NotesList({
             Create first note
           </Button>
         </motion.div>
+        <motion.div
+          className="mb-4 mt-12 w-full rounded-2xl bg-foreground/[0.04] p-1.5 dark:bg-foreground/[0.06] sm:max-w-[min(100%,calc((100dvh-37rem)*16/9))]"
+          initial={{ opacity: 0, y: 8, filter: "blur(10px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: LANDING_REVEAL.video / 1000, duration: 0.5, ease: LANDING_EASE }}
+        >
+          <video
+            key={demoSrc}
+            ref={videoRef}
+            className="block aspect-video w-full rounded-[10px] object-cover"
+            poster={demoPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="n0t3s editor demo"
+          >
+            <source src={demoSrc} type="video/mp4" />
+          </video>
+        </motion.div>
+        <motion.h2
+          className="pointer-events-none fixed inset-x-0 -bottom-3 text-center text-9xl leading-none text-foreground/10 md:-bottom-6 md:text-[9rem] select-none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 0.6, ease: "easeOut" }}
+        >
+          N0T3S
+        </motion.h2>
       </div>
     );
   }

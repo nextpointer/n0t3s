@@ -182,7 +182,6 @@ export default function Home() {
 
   return (
     <>
-      <title>n0t3s</title>
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
         <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
           {/* Side dotted rails: their own layer so they can fade in with the
@@ -197,19 +196,19 @@ export default function Home() {
           <motion.div
             className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6"
             animate={{ opacity: chromeHidden ? 0 : 1, y: chromeHidden ? -4 : 0 }}
-            transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
+            transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
           >
             <motion.h1
               className="text-2xl font-semibold tracking-tight"
               animate={{ x: chromeHidden ? -6 : 0 }}
-              transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
+              transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
             >
               N0T3S
             </motion.h1>
             <motion.div
               className="flex items-center gap-2"
               animate={{ x: chromeHidden ? 6 : 0 }}
-              transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
+              transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
             >
               <ModeToggle />
               <Button
@@ -334,9 +333,7 @@ export default function Home() {
                 setView={handleViewChange}
               />
             </div>
-          ) : (
-            <div className="mt-8 sm:mt-12" />
-          )}
+          ) : null}
 
           <CommandMenu
             open={searchOpen}
