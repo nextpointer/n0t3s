@@ -1,5 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  title: "Offline",
+  robots: { index: false, follow: false },
+};
 
 // The navigation fallback the service worker serves when neither the
 // network nor a cached copy of the requested page exists. Precached at

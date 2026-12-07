@@ -6,17 +6,55 @@ import { ThemeProvider } from "@/components/theme-provider";
 import type { Viewport } from "next";
 import { StorageInit } from "@/components/StorageInit";
 import { PwaInit } from "@/components/PwaInit";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "N0T3S",
-  description: "A simple, fast and minimal note-taking app",
-  applicationName: "N0T3S",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: "nextpointer", url: "https://github.com/nextpointer" }],
+  creator: "nextpointer",
+  publisher: "nextpointer",
+  category: "productivity",
+  keywords: SITE_KEYWORDS,
+  alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "N0T3S",
+    title: SITE_NAME,
   },
-  formatDetection: { telephone: false },
+  formatDetection: { telephone: false, address: false, email: false },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -35,6 +73,21 @@ export const metadata: Metadata = {
       },
     ],
   },
+};
+
+/** Schema.org description of the app, emitted as JSON-LD in the document. */
+const APP_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "ProductivityApplication",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  isAccessibleForFree: true,
+  author: { "@type": "Person", name: "nextpointer", url: "https://github.com/nextpointer" },
 };
 
 export const viewport: Viewport = {
@@ -73,6 +126,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          type="application/ld+json"
+          // Static, app-authored data - never user input.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_JSON_LD) }}
+        />
+      </head>
       <body className={`${sg.variable} ${sm.variable} ${inter.variable} ${inter.className} overflow-hidden`}>
       <ThemeProvider
           attribute="class"
