@@ -73,4 +73,27 @@ Configure `.env.local` (see `.env.example`) as needed:
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome - bug reports, docs, and focused pull requests.
+
+1. **Fork and clone** the repository, then `bun install`.
+2. **Enable the git hooks** (the `prepare` script usually does it on install; otherwise run it once):
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+   The pre-commit hook lints staged JS/TS files with ESLint. Bypass it for a single commit with `git commit --no-verify`.
+3. **Create a branch**: `git checkout -b feat/my-change`.
+4. **Make your change**, matching the surrounding style. `.editorconfig` covers indentation and line endings for common editors.
+5. **Check it**: `bun run lint` and, for anything non-trivial, `bun run build`.
+6. **Commit** with a descriptive message, push, and open a pull request.
+
+Guidelines:
+
+- Keep pull requests small and about one thing; unrelated refactors belong in their own PR.
+- Update the README or help page when behavior or shortcuts change.
+- Notes live in the browser's IndexedDB - never add anything that uploads user content without an explicit action.
+
+---
+
 <p align="center">Made with ❤️ using <b>Next.js</b> & <b>Bun</b></p>

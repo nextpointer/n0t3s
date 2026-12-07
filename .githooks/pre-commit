@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+# Lint staged JS/TS files before committing.
+#
+# Enabled per clone by `git config core.hooksPath .githooks` (the package.json
+# "prepare" script does this on install where the package manager supports it).
+# Skip the hook for one commit with `git commit --no-verify`.
+set -e
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(js|jsx|mjs|cjs|ts|tsx)$' || true)
+[ -z "$staged" ] && exit 0
+
+eslint_bin="$repo_root/node_modules/.bin/eslint"
+if [ ! -x "$eslint_bin" ]; then
+  echo "pre-commit: eslint is not installed, skipping lint (run your package manager install)"
+  exit 0
+fi
+
+failed=0
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  "$eslint_bin" "$file" || failed=1
+done <<EOF
+$staged
+EOF
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-commit: lint failed - fix the errors above or commit with --no-verify"
+  exit 1
+fi
