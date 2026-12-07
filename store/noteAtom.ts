@@ -16,7 +16,7 @@ export const toolbarEnabledAtom = atom<boolean>(true);
  * Turns every AI entry point off (menu, ask dialog, command palette actions,
  * keyboard shortcuts) for people who never want to send text anywhere.
  */
-export const aiEnabledAtom = atom<boolean>(true);
+export const aiEnabledAtom = atom<boolean>(false);
 
 /**
  * Colour for rendered preview (headings, bold, italic, quotes, links).
