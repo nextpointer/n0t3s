@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { allTagsAtom, storageReadyAtom, notesViewAtom, persistNotesView } from "@/store/noteAtom";
-import { getNotes, createNote, deleteNote } from "@/lib/storage";
+import { getNotes, createNote, deleteNote, HAS_NOTES_HINT_KEY } from "@/lib/storage";
 import { getNoteTags } from "@/lib/tag-syntax";
 import { Note } from "@/lib/types";
 import { ModeToggle } from "@/components/Theme-Mode";
@@ -34,6 +34,26 @@ import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
 import { LANDING_EASE, LANDING_REVEAL } from "@/lib/landing-reveal";
 
+/**
+ * True only after `value` has stayed true for `delay` ms.
+ *
+ * IndexedDB usually answers in a few milliseconds, so painting skeletons (or
+ * pulsing filter placeholders) immediately just flickers them in and out.
+ * Holding them back until loading is genuinely slow keeps fast loads silent.
+ */
+function useDelayedFlag(value: boolean, delay: number): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!value) {
+      setOn(false);
+      return;
+    }
+    const timer = setTimeout(() => setOn(true), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return on;
+}
+
 export default function Home() {
   const router = useRouter();
   const setAllTags = useSetAtom(allTagsAtom);
@@ -44,15 +64,31 @@ export default function Home() {
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const showLoadingUi = useDelayedFlag(loading, 180);
   const [hasNotesHint, setHasNotesHint] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    try { return localStorage.getItem("n0t3s:has-notes") === "1"; } catch { return false; }
+    try { return localStorage.getItem(HAS_NOTES_HINT_KEY) === "1"; } catch { return false; }
   });
   const [orderBy, setOrderBy] = useState<NotesOrder | undefined>(undefined);
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [view, setView] = useAtom(notesViewAtom);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [searchMode, setSearchMode] = useState<"commands" | "notes">("notes");
+
+  // Landing entrance gate. Decided after mount so the server-rendered markup
+  // is identical for both cases: returning to an existing library never hides
+  // the chrome while hydrating (which read as a ~200ms flash), while a true
+  // landing hides it, waits for its slot in the sequence, then reveals it.
+  const [chromeHidden, setChromeHidden] = useState(false);
+  useEffect(() => {
+    if (hasNotesHint) {
+      setChromeHidden(false);
+      return;
+    }
+    setChromeHidden(true);
+    const timer = setTimeout(() => setChromeHidden(false), LANDING_REVEAL.navbar);
+    return () => clearTimeout(timer);
+  }, [hasNotesHint]);
 
   const handleViewChange = useCallback(
     (v: NotesView) => {
@@ -76,7 +112,7 @@ export default function Home() {
     setLoading(false);
     const has = allNotes.length > 0;
     setHasNotesHint(has);
-    try { localStorage.setItem("n0t3s:has-notes", has ? "1" : "0"); } catch { /* noop */ }
+    try { localStorage.setItem(HAS_NOTES_HINT_KEY, has ? "1" : "0"); } catch { /* noop */ }
     setAllTags(
       Array.from(new Set(allNotes.flatMap((note) => getNoteTags(note)))),
     );
@@ -154,46 +190,26 @@ export default function Home() {
           <motion.div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 hidden border-x border-dashed border-border/60 md:block"
-            initial={hasNotesHint ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={
-              hasNotesHint
-                ? { duration: 0 }
-                : { delay: LANDING_REVEAL.navbar / 1000, duration: 1.2, ease: LANDING_EASE }
-            }
+            animate={{ opacity: chromeHidden ? 0 : 1 }}
+            transition={chromeHidden ? { duration: 0 } : { duration: 1.2, ease: LANDING_EASE }}
           />
           {/* Header */}
           <motion.div
             className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6"
-            initial={hasNotesHint ? false : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              hasNotesHint
-                ? { duration: 0 }
-                : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
-            }
+            animate={{ opacity: chromeHidden ? 0 : 1, y: chromeHidden ? -4 : 0 }}
+            transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
           >
             <motion.h1
               className="text-2xl font-semibold tracking-tight"
-              initial={hasNotesHint ? false : { x: -6 }}
-              animate={{ x: 0 }}
-              transition={
-                hasNotesHint
-                  ? { duration: 0 }
-                  : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
-              }
+              animate={{ x: chromeHidden ? -6 : 0 }}
+              transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
             >
               N0T3S
             </motion.h1>
             <motion.div
               className="flex items-center gap-2"
-              initial={hasNotesHint ? false : { x: 6 }}
-              animate={{ x: 0 }}
-              transition={
-                hasNotesHint
-                  ? { duration: 0 }
-                  : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
-              }
+              animate={{ x: chromeHidden ? 6 : 0 }}
+              transition={chromeHidden ? { duration: 0 } : { duration: 0.9, ease: LANDING_EASE }}
             >
               <ModeToggle />
               <Button
@@ -281,7 +297,7 @@ export default function Home() {
 
           {/* Search + filters */}
           {loading ? (
-            hasNotesHint ? (
+            hasNotesHint && showLoadingUi ? (
               <div className="mt-8 flex w-full shrink-0 items-center gap-2 sm:mt-12">
                 <NotesFilters
                   loading
@@ -341,7 +357,7 @@ export default function Home() {
               "mt-4",
             )}
           >
-            {loading && !hasNotesHint ? null : (
+            {loading && !showLoadingUi ? null : (
               <NotesList
                 notes={notes}
                 orderBy={orderBy}

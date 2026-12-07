@@ -262,18 +262,22 @@ const NotesList = React.memo(function NotesList({
   }, [router]);
 
   if (loading) {
+    // Skeletons mirror the real cards and are clipped to the scroll area, so
+    // they fill the screen without ever producing a scrollbar.
+    const fill = "h-full min-h-0 overflow-hidden";
     if (view === "grid") {
       return (
-        <div className="grid grid-cols-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className={`grid grid-cols-2 content-start gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:grid-cols-3 ${fill}`}>
+          {Array.from({ length: 24 }).map((_, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-border/50 bg-card p-3 sm:p-3.5"
+              className="flex max-h-56 flex-col rounded-xl bg-foreground/[0.03] p-3 sm:max-h-64 sm:p-3.5 dark:bg-foreground/[0.04]"
             >
-              <Skeleton className="h-4 w-4/5 rounded-md" />
-              <Skeleton className="mt-2 h-3 w-full rounded-md" />
-              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
-              <Skeleton className="mt-4 h-2.5 w-24 rounded-md" />
+              <Skeleton className="h-[14px] w-4/5 rounded-sm" />
+              <Skeleton className="mt-2 h-3 w-full rounded-sm" />
+              <Skeleton className="mt-1.5 h-3 w-5/6 rounded-sm" />
+              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-sm" />
+              <Skeleton className="mt-4 h-2.5 w-24 rounded-sm" />
             </div>
           ))}
         </div>
@@ -281,25 +285,25 @@ const NotesList = React.memo(function NotesList({
     }
     if (view === "masonry") {
       return (
-        <div className="columns-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:columns-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className={`columns-2 gap-2 px-4 pb-3 sm:gap-3 sm:px-1 lg:columns-3 ${fill}`}>
+          {Array.from({ length: 24 }).map((_, idx) => (
             <div
               key={idx}
-              className="mb-2 break-inside-avoid rounded-xl border border-border/50 bg-card p-3 sm:mb-3 sm:p-3.5"
+              className="mb-2 flex break-inside-avoid flex-col rounded-xl bg-foreground/[0.03] p-3 sm:mb-3 sm:p-3.5 dark:bg-foreground/[0.04]"
             >
-              <Skeleton className="h-4 w-4/5 rounded-md" />
-              <Skeleton className="mt-2 h-3 w-full rounded-md" />
-              <Skeleton className="mt-1.5 h-3 w-5/6 rounded-md" />
-              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
-              <Skeleton className="mt-4 h-2.5 w-24 rounded-md" />
+              <Skeleton className="h-[14px] w-4/5 rounded-sm" />
+              <Skeleton className="mt-2 h-3 w-full rounded-sm" />
+              <Skeleton className="mt-1.5 h-3 w-5/6 rounded-sm" />
+              <Skeleton className="mt-1.5 h-3 w-2/3 rounded-sm" />
+              <Skeleton className="mt-4 h-2.5 w-24 rounded-sm" />
             </div>
           ))}
         </div>
       );
     }
     return (
-      <div className="flex flex-col">
-        {Array.from({ length: 8 }).map((_, idx) => (
+      <div className={`flex flex-col ${fill}`}>
+        {Array.from({ length: 30 }).map((_, idx) => (
           <div
             key={idx}
             className="flex w-full items-center pb-0.5 sm:px-1 [content-visibility:auto] [contain-intrinsic-size:auto_52px]"
