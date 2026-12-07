@@ -18,6 +18,9 @@ import { createNote } from "@/lib/storage";
 import { getNoteTags } from "@/lib/tag-syntax";
 import { transitionPush } from "@/lib/view-transition";
 import { SolarIcon } from "@/lib/icons";
+import { motion } from "motion/react";
+import BlurText from "@/components/ui/blur-text";
+import { LANDING_BLUR, LANDING_EASE, LANDING_REVEAL } from "@/lib/landing-reveal";
 import type { NotesOrder } from "@/components/note/NoteFilters";
 
 type Props = {
@@ -43,13 +46,49 @@ const HERO_TOKENS: {
   br?: boolean;
   space?: boolean;
 }[] = [
-  { id: "your", text: "Your", space: true },
-  { id: "privacy", text: "privacy", opposite: "public", accent: true },
-  { id: "first", text: "-first", br: true, space: true },
-  { id: "ai", text: "AI", opposite: "manual", accent: true, space: true },
-  { id: "markdown", text: "markdown", accent: true, space: true },
-  { id: "note", text: "note", space: true },
-  { id: "editor", text: "editor" },
+  { id: "a", text: "A", space: true },
+  { id: "private", text: "private", opposite: "shared", accent: true, space: true },
+  { id: "space", text: "space", br: true, space: true },
+  { id: "for", text: "for", space: true },
+  { id: "your", text: "your", space: true },
+  { id: "thoughts", text: "thoughts", accent: true },
+];
+
+// The subline is driven by the same eyebrow: accent words take bold/italic,
+// words with an `opposite` flip when struck. `plain` entries are punctuation.
+const SUBLINE_TOKENS: {
+  id: string;
+  text: string;
+  opposite?: string;
+  accent?: boolean;
+  plain?: boolean;
+}[] = [
+  { id: "fast", text: "Fast", opposite: "Slow", accent: true },
+  { id: "sep-1", text: ", ", plain: true },
+  { id: "open-source", text: "open-source", opposite: "closed source", accent: true },
+  { id: "sep-2", text: ", and ", plain: true },
+  { id: "ai-optional", text: "AI optional", opposite: "AI noisy", accent: true },
+  { id: "sep-3", text: " Note Editor.", plain: true },
+];
+
+/** Tokens the eyebrow's bold/italic buttons act on. */
+const FORMAT_IDS = ["private", "thoughts", "fast", "open-source", "ai-optional"] as const;
+/** Tokens strikethrough acts on — they flip to their `opposite`. */
+const STRIKE_IDS = ["private", "fast", "open-source", "ai-optional"] as const;
+
+/**
+ * Hero entrance: starts below the resting position, heavily blurred, and
+ * glides straight up while the blur clears. The keyframes keep the blur and
+ * the upward travel at the same normalized progress, so both finish together
+ * instead of the blur clearing while the text is still sliding.
+ */
+const HERO_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+const HERO_REVEAL_FROM = { filter: "blur(14px)", opacity: 0, y: 8 };
+const HERO_REVEAL_TO = [
+  { filter: "blur(12.5px)", opacity: 0.25, y: 6 },
+  { filter: "blur(9.5px)", opacity: 0.55, y: 3.5 },
+  { filter: "blur(5px)", opacity: 0.8, y: 1.5 },
+  { filter: "blur(0px)", opacity: 1, y: 0 },
 ];
 
 const NotesList = React.memo(function NotesList({
@@ -110,10 +149,7 @@ const NotesList = React.memo(function NotesList({
   const [heroFmt, setHeroFmt] = useState<Record<string, HeroFormat>>({});
 
   const applyHeroFormat = useCallback((cmd: HeroCmd) => {
-    const targetIds =
-      cmd === "strike"
-        ? (["privacy", "ai"] as const)
-        : (["privacy", "ai", "markdown"] as const);
+    const targetIds = cmd === "strike" ? STRIKE_IDS : FORMAT_IDS;
     setHeroFmt((prev) => {
       const allOn = targetIds.every((id) => prev[id]?.[cmd]);
       const next = { ...prev };
@@ -121,6 +157,48 @@ const NotesList = React.memo(function NotesList({
       return next;
     });
   }, []);
+
+  const heroFontFamily =
+    heroFont === "mono"
+      ? "var(--space-mono), ui-monospace, monospace"
+      : heroFont === "inter"
+        ? "var(--font-inter), Inter, ui-sans-serif, sans-serif"
+        : "var(--font-space-grotesk), 'Space Grotesk', ui-sans-serif, sans-serif";
+
+  /** One styled word: accent colour, strike-to-opposite, bold and italic. */
+  const renderToken = (tok: { id: string; text: string; opposite?: string; accent?: boolean }, accentClass: string) => {
+    const f = heroFmt[tok.id];
+    const struck = Boolean(f?.strike);
+    const label = struck && tok.opposite ? tok.opposite : tok.text;
+    // Non-breaking spaces keep words apart inside the animated flex groups
+    // (whitespace at an inline-flex edge would otherwise collapse).
+    const display = String(label).replace(/ /g, "\u00A0");
+    return (
+      <span
+        data-word={tok.id}
+        className={[
+          tok.accent ? accentClass : "",
+          struck ? "line-through" : "",
+          f?.bold ? "font-medium" : "",
+          f?.italic ? "italic" : "",
+        ].join(" ")}
+      >
+        {display}
+      </span>
+    );
+  };
+
+  /** One hero line: token content plus its trailing space, as BlurText segments. */
+  const toHeroSegments = (tokens: typeof HERO_TOKENS) =>
+    tokens.map((tok) => ({
+      key: tok.id,
+      content: (
+        <>
+          {renderToken(tok, "text-foreground/90")}
+          {tok.space ? "\u00A0" : ""}
+        </>
+      ),
+    }));
 
   const toggleSelect = useCallback(
     (id: string) => {
@@ -258,24 +336,29 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="relative flex w-full flex-col items-start justify-start px-4 mt-19 text-start sm:mt-24 sm:px-0">
-        <div className="mb-5 inline-flex items-center gap-1 rounded-full bg-foreground/[0.04] px-1.5 py-1 text-muted-foreground/70">
+      <div className="relative flex w-full flex-col items-center justify-start px-4 mt-19 text-center sm:mt-24 sm:px-0">
+        <motion.div
+          className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
+          initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: LANDING_REVEAL.eyebrow / 1000, duration: 0.9, ease: LANDING_EASE }}
+        >
           <button
             type="button"
             onMouseDown={(e) => {
               e.preventDefault();
               applyHeroFormat("bold");
             }}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
-              ["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.bold)
+            className={`inline-flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              FORMAT_IDS.every((id) => heroFmt[id]?.bold)
                 ? "bg-foreground/[0.07] text-foreground/80"
                 : ""
             }`}
             aria-label="Bold"
-            aria-pressed={["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.bold)}
+            aria-pressed={FORMAT_IDS.every((id) => heroFmt[id]?.bold)}
             title="Bold"
           >
-            <SolarIcon icon="bold" className="size-3.5" />
+            <SolarIcon icon="bold" className="size-3" />
           </button>
           <button
             type="button"
@@ -283,16 +366,16 @@ const NotesList = React.memo(function NotesList({
               e.preventDefault();
               applyHeroFormat("italic");
             }}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
-              ["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.italic)
+            className={`inline-flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              FORMAT_IDS.every((id) => heroFmt[id]?.italic)
                 ? "bg-foreground/[0.07] text-foreground/80"
                 : ""
             }`}
             aria-label="Italic"
-            aria-pressed={["privacy", "ai", "markdown"].every((id) => heroFmt[id]?.italic)}
+            aria-pressed={FORMAT_IDS.every((id) => heroFmt[id]?.italic)}
             title="Italic"
           >
-            <SolarIcon icon="italic" className="size-3.5" />
+            <SolarIcon icon="italic" className="size-3" />
           </button>
           <button
             type="button"
@@ -300,18 +383,18 @@ const NotesList = React.memo(function NotesList({
               e.preventDefault();
               applyHeroFormat("strike");
             }}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
-              ["privacy", "ai"].every((id) => heroFmt[id]?.strike)
+            className={`inline-flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] hover:text-foreground/80 ${
+              STRIKE_IDS.every((id) => heroFmt[id]?.strike)
                 ? "bg-foreground/[0.07] text-foreground/80"
                 : ""
             }`}
             aria-label="Strikethrough"
-            aria-pressed={["privacy", "ai"].every((id) => heroFmt[id]?.strike)}
+            aria-pressed={STRIKE_IDS.every((id) => heroFmt[id]?.strike)}
             title="Strikethrough"
           >
-            <SolarIcon icon="strike" className="size-3.5" />
+            <SolarIcon icon="strike" className="size-3" />
           </button>
-          <div className="mx-1 h-4 w-px bg-foreground/10" />
+          <div className="mx-0.5 h-3 w-px bg-foreground/10" />
           <div className="flex items-center gap-0.5">
             {(
               [
@@ -327,7 +410,7 @@ const NotesList = React.memo(function NotesList({
                   e.preventDefault();
                   setHeroFont(font.id);
                 }}
-                className={`inline-flex h-7 items-center justify-center rounded-full px-2.5 text-[10px] font-medium tracking-wide transition-all ${
+                className={`inline-flex h-5 items-center justify-center rounded-full px-1.5 text-[9px] font-medium tracking-wide transition-all ${
                   heroFont === font.id
                     ? "bg-foreground/[0.07] text-foreground/80"
                     : "text-muted-foreground/70 hover:bg-foreground/[0.05] hover:text-foreground/80"
@@ -340,47 +423,76 @@ const NotesList = React.memo(function NotesList({
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
         <h1
           ref={heroRef}
-          className={`mb-4 text-3xl leading-tight tracking-tight text-foreground/30 md:text-5xl text-balance outline-none ${heroFont === "inter" ? "font-light" : "font-thin"}`}
-          style={{
-            fontFamily:
-              heroFont === "mono"
-                ? "var(--space-mono), ui-monospace, monospace"
-                : heroFont === "inter"
-                  ? "var(--font-inter), Inter, ui-sans-serif, sans-serif"
-                  : "var(--font-space-grotesk), 'Space Grotesk', ui-sans-serif, sans-serif",
-          }}
+          className={`mb-2 w-full text-center text-3xl leading-tight text-foreground/30 md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          style={{ fontFamily: heroFontFamily }}
         >
-          {HERO_TOKENS.map((tok) => {
-            const f = heroFmt[tok.id];
-            const struck = tok.id !== "markdown" && Boolean(f?.strike);
-            const label = struck && tok.opposite ? tok.opposite : tok.text;
-            return (
-              <React.Fragment key={tok.id}>
-                <span
-                  data-word={tok.id}
-                  className={[
-                    tok.accent ? "text-foreground/90" : "",
-                    struck ? "line-through" : "",
-                    f?.bold ? "font-bold" : "",
-                    f?.italic ? "italic" : "",
-                  ].join(" ")}
-                >
-                  {label}
-                </span>
-                {tok.br && <br className="block sm:hidden" />}
-                {tok.space && " "}
-              </React.Fragment>
-            );
-          })}
+          <BlurText
+            as="span"
+            text="A private space"
+            segments={toHeroSegments(HERO_TOKENS.slice(0, 3))}
+            trigger="load"
+            animationFrom={HERO_REVEAL_FROM}
+            animationTo={HERO_REVEAL_TO}
+            easing={HERO_EASE}
+            delay={LANDING_BLUR.heroStagger}
+            startDelay={0}
+            stepDuration={LANDING_BLUR.stepDuration}
+            className="justify-center"
+          />
+          <BlurText
+            as="span"
+            text="for your thoughts"
+            segments={toHeroSegments(HERO_TOKENS.slice(3))}
+            trigger="load"
+            animationFrom={HERO_REVEAL_FROM}
+            animationTo={HERO_REVEAL_TO}
+            easing={HERO_EASE}
+            delay={LANDING_BLUR.heroStagger}
+            startDelay={LANDING_REVEAL.heroLine2}
+            stepDuration={LANDING_BLUR.stepDuration}
+            className="justify-center"
+          />
         </h1>
-        <h2 className="pointer-events-none fixed inset-x-0 -bottom-3 text-center opacity-25 text-9xl leading-none md:-bottom-6 md:text-[12rem] bg-gradient-to-b from-foreground to-transparent bg-clip-text text-transparent select-none">
+        <p
+          className="mb-5 w-full whitespace-nowrap text-center text-[10px] leading-relaxed text-muted-foreground/60 min-[360px]:text-[11px] sm:text-sm md:text-base"
+          style={{ fontFamily: heroFontFamily }}
+        >
+          <BlurText
+            as="span"
+            text="Fast, open-source, and AI optional Note Editor."
+            segments={SUBLINE_TOKENS.map((tok) => ({
+              key: tok.id,
+              content: tok.plain ? tok.text.replace(/ /g, "\u00A0") : renderToken(tok, "text-foreground/85"),
+            }))}
+            trigger="load"
+            direction="bottom"
+            delay={LANDING_BLUR.sublineStagger}
+            startDelay={LANDING_REVEAL.subline}
+            stepDuration={LANDING_BLUR.stepDuration}
+            blur={4}
+            distance={6}
+            className="justify-center"
+            style={{ flexWrap: "nowrap" }}
+          />
+        </p>
+        <motion.h2
+          className="pointer-events-none fixed inset-x-0 -bottom-3 text-center text-9xl leading-none md:-bottom-10 md:text-[12rem] bg-gradient-to-b from-foreground/30 to-transparent bg-clip-text text-transparent select-none"
+          initial={{ opacity: 0, filter: "blur(14px)" }}
+          animate={{ opacity: 0.1, filter: "blur(0px)" }}
+          transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 1.1, ease: "easeOut" }}
+        >
           N0T3S
-        </h2>
+        </motion.h2>
 
-        <div className="mt-2 flex w-full flex-row items-center justify-start gap-3 sm:w-auto">
+        <motion.div
+          className="mt-2 flex w-full flex-row items-center justify-center gap-3 sm:w-auto"
+          initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: LANDING_REVEAL.buttons / 1000, duration: 0.9, ease: LANDING_EASE }}
+        >
           <Button
             variant="outline"
             onClick={() => transitionPush(router, "/help")}
@@ -395,7 +507,7 @@ const NotesList = React.memo(function NotesList({
             <SolarIcon icon="add" className="size-4" />
             Create first note
           </Button>
-        </div>
+        </motion.div>
       </div>
     );
   }

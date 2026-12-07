@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { cn } from "@/lib/utils";
+import { motion } from "motion/react";
+import { LANDING_EASE, LANDING_REVEAL } from "@/lib/landing-reveal";
 
 export default function Home() {
   const router = useRouter();
@@ -146,11 +148,53 @@ export default function Home() {
     <>
       <title>n0t3s</title>
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
-        <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6 md:border-x md:border-dashed md:border-border/60">
+        <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
+          {/* Side dotted rails: their own layer so they can fade in with the
+              second reveal phase instead of being painted instantly. */}
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden border-x border-dashed border-border/60 md:block"
+            initial={hasNotesHint ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={
+              hasNotesHint
+                ? { duration: 0 }
+                : { delay: LANDING_REVEAL.navbar / 1000, duration: 1.2, ease: LANDING_EASE }
+            }
+          />
           {/* Header */}
-          <div className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6">
-            <h1 className="text-2xl font-semibold tracking-tight">N0T3S</h1>
-            <div className="flex items-center gap-2">
+          <motion.div
+            className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6"
+            initial={hasNotesHint ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              hasNotesHint
+                ? { duration: 0 }
+                : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
+            }
+          >
+            <motion.h1
+              className="text-2xl font-semibold tracking-tight"
+              initial={hasNotesHint ? false : { x: -6 }}
+              animate={{ x: 0 }}
+              transition={
+                hasNotesHint
+                  ? { duration: 0 }
+                  : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
+              }
+            >
+              N0T3S
+            </motion.h1>
+            <motion.div
+              className="flex items-center gap-2"
+              initial={hasNotesHint ? false : { x: 6 }}
+              animate={{ x: 0 }}
+              transition={
+                hasNotesHint
+                  ? { duration: 0 }
+                  : { delay: LANDING_REVEAL.navbar / 1000, duration: 0.9, ease: LANDING_EASE }
+              }
+            >
               <ModeToggle />
               <Button
                 variant="outline"
@@ -232,8 +276,8 @@ export default function Home() {
                   </Button>
                 </div>
               )}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Search + filters */}
           {loading ? (
