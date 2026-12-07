@@ -11,12 +11,25 @@
 
 import type { ToolbarEditor } from "@/components/note/EditorToolbar";
 
-let noteEditor: ToolbarEditor | null = null;
+/**
+ * The real OverType instance exposes more than the toolbar buttons need.
+ * These members are optional so lightweight stand-ins still satisfy the type,
+ * while history/AI helpers can drive the editor's view mode without casting.
+ */
+export type RegisteredEditor = ToolbarEditor & {
+  /** Root element; `container.dataset.mode` is "normal" | "plain" | "preview". */
+  container?: HTMLElement;
+  showNormalEditMode?: () => unknown;
+  showPreviewMode?: () => unknown;
+  updatePreview?: () => void;
+};
 
-export function registerNoteEditor(editor: ToolbarEditor | null): void {
+let noteEditor: RegisteredEditor | null = null;
+
+export function registerNoteEditor(editor: RegisteredEditor | null): void {
   noteEditor = editor;
 }
 
-export function getNoteEditor(): ToolbarEditor | null {
+export function getNoteEditor(): RegisteredEditor | null {
   return noteEditor;
 }
