@@ -40,7 +40,7 @@ function findScroller(from: HTMLElement | null): HTMLElement | null {
 }
 
 /** True when the viewport is too narrow for the rail. */
-function useCompactToc(): boolean {
+export function useCompactToc(): boolean {
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(PANEL_QUERY);
@@ -223,7 +223,7 @@ const Outline = memo(function Outline({ items, active, base }: { items: TocItem[
   );
 });
 
-const TocList = memo(function TocList({
+export const TocList = memo(function TocList({
   items,
   active,
   onJump,
@@ -318,6 +318,26 @@ const TocList = memo(function TocList({
   );
 });
 
+/**
+ * The note column's right dotted border, drawn here so a curve can be spliced
+ * into it: dashed above `top`, dashed below `bottom`, nothing in between.
+ * Passing null for both draws the full rail.
+ */
+export const TocRail = memo(function TocRail({ top, bottom }: { top: number | null; bottom: number | null }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-px md:block">
+      {top !== null && bottom !== null && bottom > top ? (
+        <>
+          <div className="absolute inset-x-0 top-0 border-l border-dashed border-border" style={{ height: top }} />
+          <div className="absolute inset-x-0 border-l border-dashed border-border" style={{ top: bottom, bottom: 0 }} />
+        </>
+      ) : (
+        <div className="absolute inset-0 border-l border-dashed border-border" />
+      )}
+    </div>
+  );
+});
+
 export const TableOfContents = memo(function TableOfContents() {
   const content = useAtomValue(contentAtom);
   const [enabled, setEnabled] = useAtom(showTocAtom);
@@ -368,19 +388,7 @@ export const TableOfContents = memo(function TableOfContents() {
 
   return (
     <>
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-px md:block">
-        {enabled && !compact && curveExtent ? (
-          <>
-            <div className="absolute inset-x-0 top-0 border-l border-dashed border-border" style={{ height: railTop }} />
-            <div
-              className="absolute inset-x-0 border-l border-dashed border-border"
-              style={{ top: railBottom, bottom: 0 }}
-            />
-          </>
-        ) : (
-          <div className="absolute inset-0 border-l border-dashed border-border" />
-        )}
-      </div>
+      <TocRail top={enabled && !compact && curveExtent ? railTop : null} bottom={enabled && !compact && curveExtent ? railBottom : null} />
 
       {enabled && (
       <>
