@@ -74,11 +74,11 @@ function SelectionPromptForm({
           }
         }}
         placeholder={isPhone ? "Edit selection…" : "Edit selection… (Ctrl+Enter to run)"}
-        className="max-h-40 min-h-[2.75rem] w-full min-w-0 resize-none overflow-y-auto rounded-xl bg-foreground/[0.04] px-2.5 py-2 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground/35 [field-sizing:content]"
+        className="max-h-40 min-h-[2.75rem] w-full min-w-0 resize-none overflow-y-auto rounded-[10px] bg-foreground/[0.04] px-2.5 py-2 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground/35 [field-sizing:content]"
       />
       <div className="flex items-center justify-end gap-1.5">
-        <button type="button" className="shrink-0 rounded-xl px-2.5 py-1.5 text-[12px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.05]" onClick={onBack}>Back</button>
-        <button type="submit" className="shrink-0 rounded-xl bg-foreground/[0.08] px-2.5 py-1.5 text-[12px] text-foreground/85 transition-colors hover:bg-foreground/[0.12]">Run</button>
+        <button type="button" className="shrink-0 rounded-[10px] px-2.5 py-1.5 text-[12px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.05]" onClick={onBack}>Back</button>
+        <button type="submit" className="shrink-0 rounded-[10px] bg-foreground/[0.08] px-2.5 py-1.5 text-[12px] text-foreground/85 transition-colors hover:bg-foreground/[0.12]">Run</button>
       </div>
     </form>
   );
