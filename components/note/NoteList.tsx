@@ -435,7 +435,7 @@ const NotesList = React.memo(function NotesList({
               clipped above the scroll area on short desktops. */}
           <div className="my-auto flex w-full flex-col items-center pb-8 sm:pb-0">
         <motion.div
-          className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
+          className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] p-1 text-muted-foreground/70"
           initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: LANDING_REVEAL.eyebrow / 1000, duration: 0.35, ease: LANDING_EASE }}
