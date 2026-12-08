@@ -39,7 +39,9 @@ import {
   persistSpellCheck,
   persistToolbarEnabled,
   persistZenMode,
+  persistShowToc,
   previewColorsAtom,
+  showTocAtom,
   spellCheckAtom,
   titleAtom,
   toolbarEnabledAtom,
@@ -101,6 +103,7 @@ const COMMANDS: Item[] = [
   { id: "config:ai", label: "Toggle AI features", shortcut: "", kind: "action", scope: "note", keywords: "no ai disable enable assistant" },
   { id: "config:preview-colors", label: "Toggle preview colours", shortcut: "", kind: "action", scope: "note", keywords: "syntax highlight markdown colors" },
   { id: "config:toolbar", label: "Toggle toolbar", shortcut: "", kind: "action", scope: "note", keywords: "formatting bar show hide" },
+  { id: "config:toc", label: "Toggle table of contents", shortcut: "", kind: "action", scope: "note", keywords: "toc outline headings sidebar" },
   { id: "config:spellcheck", label: "Toggle spell check", shortcut: "", kind: "action", scope: "note", keywords: "spelling grammar dictionary" },
   { id: "config:font-mono", label: "Use mono font", shortcut: "", kind: "action", scope: "note", keywords: "font family monospace jetbrains" },
   { id: "config:font-sans", label: "Use sans font", shortcut: "", kind: "action", scope: "note", keywords: "font family inter sans serif proportional" },
@@ -149,6 +152,7 @@ export const CommandMenu = React.memo(function CommandMenu({
   const [previewColors, setPreviewColors] = useAtom(previewColorsAtom);
   const [toolbarEnabled, setToolbarEnabled] = useAtom(toolbarEnabledAtom);
   const [spellCheck, setSpellCheck] = useAtom(spellCheckAtom);
+  const [showToc, setShowToc] = useAtom(showTocAtom);
   const setFontFamily = useSetAtom(editorFontFamilyAtom);
   const [fontSize, setFontSize] = useAtom(editorFontSizeAtom);
   const setNotesView = useSetAtom(notesViewAtom);
@@ -401,6 +405,7 @@ export const CommandMenu = React.memo(function CommandMenu({
         case "config:ai": { const n = !aiEnabled; setAiEnabled(n); persistAiEnabled(n); break; }
         case "config:preview-colors": { const n = !previewColors; setPreviewColors(n); persistPreviewColors(n); break; }
         case "config:toolbar": { const n = !toolbarEnabled; setToolbarEnabled(n); persistToolbarEnabled(n); break; }
+        case "config:toc": { const n = !showToc; setShowToc(n); persistShowToc(n); break; }
         case "config:spellcheck": { const n = !spellCheck; setSpellCheck(n); persistSpellCheck(n); break; }
         case "config:font-mono": { setFontFamily("mono"); persistEditorFontFamily("mono"); break; }
         case "config:font-sans": { setFontFamily("sans"); persistEditorFontFamily("sans"); break; }
@@ -426,7 +431,7 @@ export const CommandMenu = React.memo(function CommandMenu({
       router, setOpen, setDeleteOpen, setExportOpen, setEditAIOpen, setEditAISelection, setZenMode, setTheme,
       content, title, autoSave, setAutoSave, aiEnabled, setAiEnabled, previewColors, setPreviewColors,
       toolbarEnabled, setToolbarEnabled, spellCheck, setSpellCheck, setFontFamily, fontSize, setFontSize,
-      setNotesView,
+      setNotesView, showToc, setShowToc,
     ],
   );
 

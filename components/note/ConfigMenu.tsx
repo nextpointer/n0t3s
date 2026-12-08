@@ -23,6 +23,7 @@ import {
   editorFontFamilyAtom,
   toolbarEnabledAtom,
   spellCheckAtom,
+  showTocAtom,
   persistAutoSave,
   persistAiEnabled,
   persistPreviewColors,
@@ -30,6 +31,7 @@ import {
   persistEditorFontFamily,
   persistToolbarEnabled,
   persistSpellCheck,
+  persistShowToc,
   type EditorFontFamily,
 } from "@/store/noteAtom";
 
@@ -45,6 +47,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
   const [fontFamily, setFontFamily] = useAtom(editorFontFamilyAtom);
   const [toolbarEnabled, setToolbarEnabled] = useAtom(toolbarEnabledAtom);
   const [spellCheck, setSpellCheck] = useAtom(spellCheckAtom);
+  const [showToc, setShowToc] = useAtom(showTocAtom);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const isPhone = useIsPhone();
@@ -86,6 +89,11 @@ export const ConfigMenu = memo(function ConfigMenu() {
     setSpellCheck(value);
     persistSpellCheck(value);
   }, [setSpellCheck]);
+
+  const handleShowToc = useCallback((value: boolean) => {
+    setShowToc(value);
+    persistShowToc(value);
+  }, [setShowToc]);
 
   const dark = mounted && resolvedTheme === "dark";
 
@@ -158,6 +166,10 @@ export const ConfigMenu = memo(function ConfigMenu() {
       <div className="flex items-center justify-between gap-6 px-2.5 py-2.5">
         <Label htmlFor="show-toolbar" className="text-sm">Show toolbar</Label>
         <Switch id="show-toolbar" checked={toolbarEnabled} onCheckedChange={handleToolbarToggle} />
+      </div>
+      <div className="flex items-center justify-between gap-6 px-2.5 py-2.5">
+        <Label htmlFor="config-show-toc" className="text-sm">Table of contents</Label>
+        <Switch id="config-show-toc" checked={showToc} onCheckedChange={handleShowToc} />
       </div>
       <div className="flex items-center justify-between gap-6 px-2.5 py-2.5">
         <Label htmlFor="config-spell-check" className="text-sm">Spell check</Label>

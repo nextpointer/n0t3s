@@ -93,6 +93,7 @@ export const UI = {
   share: "solar:link-bold-duotone",
   image: "solar:document-bold-duotone",
   text: "solar:document-text-bold-duotone",
+  toc: "solar:list-bold-duotone",
 } as const;
 
 export type IconId = keyof typeof UI;

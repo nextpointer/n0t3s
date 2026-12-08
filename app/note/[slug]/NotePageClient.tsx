@@ -8,6 +8,7 @@ import { NoteHeader } from "@/components/note/NoteHeader";
 import { NoteTitle } from "@/components/note/NoteTitle";
 import { NoteContent } from "@/components/note/NoteContent";
 import { NoteActions } from "@/components/note/NoteActions";
+import { TableOfContents } from "@/components/note/TableOfContents";
 import { EditWithAIDialog } from "@/components/dialogs/EditWithAIDialog";
 import { DeleteDialog } from "@/components/dialogs/DeleteDialog";
 import { SavePromptDialog } from "@/components/dialogs/SavePromptDialog";
@@ -192,7 +193,7 @@ export default function Page() {
 
   return (
     <div
-      className={`relative w-full h-dvh flex flex-col p-4 gap-4 ${!zen ? "xl:w-5xl md:border-l-1 md:border-r-1 md:border-dashed" : "xl:w-[72rem]"}`}
+      className={`relative w-full h-dvh flex flex-col p-4 gap-4 ${!zen ? "xl:w-5xl md:border-l-1 md:border-dashed" : "xl:w-[72rem]"}`}
     >
       {/* Note header with actions */}
       {!zen && <NoteHeader temp={!!loadedNote?.expiresAt} />}
@@ -218,6 +219,9 @@ export default function Page() {
 
       {/* Footer actions (save, delete, etc.) */}
       <NoteActions save={save} />
+
+      {/* Table of contents: right rail on wide screens, sheet on phones */}
+      <TableOfContents />
 
       {/* Modal dialogs */}
       <CommandMenu

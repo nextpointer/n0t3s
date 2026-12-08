@@ -39,6 +39,9 @@ export const spellCheckAtom = atom<boolean>(false);
 export type ViewMode = "edit" | "plain" | "preview";
 export const viewModeAtom = atom<ViewMode>("edit");
 
+/** Table of contents visibility (right rail on wide screens, sheet on phones). */
+export const showTocAtom = atom<boolean>(false);
+
 /** Home notes view layout. Persisted so the chosen view reopens next time. */
 export type NotesView = "list" | "grid" | "masonry";
 export const notesViewAtom = atom<NotesView>("list");
@@ -55,6 +58,7 @@ export async function loadPersistedSettings(
   setSpellCheck: (v: boolean) => void,
   setNotesView?: (v: NotesView) => void,
   setEditorFontFamily?: (v: EditorFontFamily) => void,
+  setShowToc?: (v: boolean) => void,
 ) {
   try {
     const autoSave = await dbGet<{ id: string; value: boolean }>("autoSave");
@@ -117,6 +121,12 @@ export async function loadPersistedSettings(
   } catch {
     // ignore
   }
+  try {
+    const toc = await dbGet<{ id: string; value: boolean }>("showToc");
+    if (toc) setShowToc?.(toc.value);
+  } catch {
+    // ignore
+  }
 }
 
 // Persist helpers — fire and forget writes to IndexedDB
@@ -154,6 +164,10 @@ export function persistSpellCheck(value: boolean) {
 
 export function persistNotesView(value: NotesView) {
   dbPut({ id: "notesView", value }).catch(() => {});
+}
+
+export function persistShowToc(value: boolean) {
+  dbPut({ id: "showToc", value }).catch(() => {});
 }
 
 //for search pallate state

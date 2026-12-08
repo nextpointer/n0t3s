@@ -13,6 +13,7 @@ import {
   spellCheckAtom,
   storageReadyAtom,
   notesViewAtom,
+  showTocAtom,
   loadPersistedSettings,
 } from "@/store/noteAtom";
 import { migrateFromLocalStorage, migrateTagsToInline } from "@/lib/storage";
@@ -28,6 +29,7 @@ export function StorageInit() {
   const setSpellCheck = useSetAtom(spellCheckAtom);
   const setStorageReady = useSetAtom(storageReadyAtom);
   const setNotesView = useSetAtom(notesViewAtom);
+  const setShowToc = useSetAtom(showTocAtom);
 
   useEffect(() => {
     migrateFromLocalStorage();
@@ -44,6 +46,7 @@ export function StorageInit() {
       setSpellCheck,
       setNotesView,
       setEditorFontFamily,
+      setShowToc,
     );
   }, [
     setAutoSave,
@@ -56,6 +59,7 @@ export function StorageInit() {
     setSpellCheck,
     setStorageReady,
     setNotesView,
+    setShowToc,
   ]);
 
   return null;

@@ -17,6 +17,7 @@ import {
   persistZenMode,
   contentAtom,
   titleAtom,
+  showTocAtom,
 } from "@/store/noteAtom";
 import { SolarIcon } from "@/lib/icons";
 import { ConfigMenu } from "./ConfigMenu";
@@ -49,6 +50,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
   const setSearchOpen = useSetAtom(search);
   const content = useAtomValue(contentAtom);
   const title = useAtomValue(titleAtom);
+  const showToc = useAtomValue(showTocAtom);
   const [copyBusy, setCopyBusy] = useState(false);
 
   const stats = useMemo(() => {
@@ -93,6 +95,18 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
         <span>{stats.chars.toLocaleString()} chars</span>
       </div>
       <div className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-3 md:px-0">
+      {showToc && (
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent("note:toc"))}
+          aria-label="Table of contents"
+          title="Contents"
+          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+        >
+          <SolarIcon icon="toc" className="size-[15px] pointer-events-none" />
+        </button>
+      )}
+
       {!zen && (
         <button
           type="button"
