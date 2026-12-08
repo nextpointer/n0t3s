@@ -32,9 +32,11 @@ interface SheetLiteProps {
   style?: React.CSSProperties;
   /** Extra classes on the sheet panel itself. */
   className?: string;
+  /** Edge the panel slides in from. Defaults to the bottom sheet. */
+  side?: "bottom" | "right";
 }
 
-export function SheetLite({ open, onClose, children, style, className }: SheetLiteProps) {
+export function SheetLite({ open, onClose, children, style, className, side = "bottom" }: SheetLiteProps) {
   const [mounted, setMounted] = useState(false);
   const [rendered, setRendered] = useState(open);
   const [shown, setShown] = useState(false);
@@ -106,19 +108,26 @@ export function SheetLite({ open, onClose, children, style, className }: SheetLi
         style={style}
         data-shown={shown || undefined}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex flex-col gap-0 overflow-hidden",
-          "rounded-t-2xl border-t border-border/60 bg-popover text-popover-foreground shadow-lg",
+          "fixed z-50 flex flex-col gap-0 overflow-hidden",
+          "bg-popover text-popover-foreground shadow-lg",
           "transition-transform",
           "[transition-timing-function:cubic-bezier(0.32,0.72,0,1)] duration-[240ms]",
           "data-[shown=false]:duration-200 motion-reduce:transition-none",
-          shown ? "translate-y-0" : "translate-y-full",
+          side === "bottom"
+            ? "inset-x-0 bottom-0 rounded-t-2xl border-t border-border/60"
+            : "inset-y-3 right-3 w-[min(20rem,85vw)] rounded-2xl border border-border/60",
+          shown
+            ? side === "bottom" ? "translate-y-0" : "translate-x-0"
+            : side === "bottom" ? "translate-y-full" : "translate-x-full",
           className,
         )}
       >
-        <div
-          aria-hidden
-          className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-muted-foreground/30"
-        />
+        {side === "bottom" && (
+          <div
+            aria-hidden
+            className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-muted-foreground/30"
+          />
+        )}
         {children}
         {/* Keep clear of the home indicator / gesture bar. */}
         <div aria-hidden className="h-2 shrink-0 pb-[env(safe-area-inset-bottom)]" />
