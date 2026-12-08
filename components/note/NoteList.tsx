@@ -388,8 +388,8 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="relative flex min-h-full w-full flex-col items-center px-4 text-center sm:px-0">
-        <div className="flex w-full flex-1 flex-col items-center justify-center sm:justify-start">
+      <div className="relative flex min-h-full w-full select-none flex-col items-center px-4 text-center sm:px-0">
+        <div className="flex w-full flex-1 flex-col items-center justify-center pb-8 sm:justify-start sm:pb-0">
         <motion.div
           className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
           initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
@@ -479,7 +479,7 @@ const NotesList = React.memo(function NotesList({
         </motion.div>
         <h1
           ref={heroRef}
-          className={`mb-2 w-full text-center text-3xl leading-[1.1] text-foreground/30 md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          className={`mb-2 w-full text-center text-[30px] leading-[1.1] text-foreground/30 sm:text-3xl md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
@@ -510,7 +510,7 @@ const NotesList = React.memo(function NotesList({
           />
         </h1>
         <p
-          className="mb-8 w-full whitespace-nowrap text-center text-[10px] leading-relaxed text-muted-foreground/60 min-[360px]:text-[11px] sm:text-sm md:text-base"
+          className="mb-4 w-full overflow-hidden whitespace-nowrap text-center text-[10px] leading-relaxed text-muted-foreground/60 min-[360px]:text-[11px] sm:mb-6 sm:text-sm md:text-base"
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
@@ -553,7 +553,7 @@ const NotesList = React.memo(function NotesList({
           </Button>
         </motion.div>
         <motion.div
-          className="mb-4 mt-12 w-full rounded-2xl bg-foreground/[0.04] p-1.5 dark:bg-foreground/[0.06]"
+          className="mb-4 mt-6 w-full rounded-2xl bg-foreground/[0.04] p-1.5 dark:bg-foreground/[0.06] sm:mt-12"
           initial={{ opacity: 0, y: 8, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: LANDING_REVEAL.video / 1000, duration: 0.5, ease: LANDING_EASE }}
@@ -575,7 +575,7 @@ const NotesList = React.memo(function NotesList({
         </motion.div>
         </div>
         <motion.h2
-          className="pointer-events-none -mb-6 mt-4 w-full select-none text-center text-9xl leading-none text-foreground/10 md:text-[9rem] [mask-image:linear-gradient(to_bottom,#000,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000,transparent)]"
+          className="pointer-events-none mt-2 h-[0.82em] w-full select-none overflow-hidden text-center text-[6rem] leading-none text-foreground/10 sm:-mb-6 sm:mt-4 sm:text-9xl md:text-[9rem] [mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 0.6, ease: "easeOut" }}
