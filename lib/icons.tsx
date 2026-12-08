@@ -42,6 +42,7 @@ export const UI = {
   notes: "solar:notebook-minimalistic-bold-duotone",
   search: "solar:magnifer-bold-duotone",
   palette: "solar:command-bold-duotone",
+  command: "icon-park-twotone:command",
   zen: "solar:maximize-bold-duotone",
   zenExit: "solar:minimize-bold-duotone",
   ai: "solar:magic-stick-3-bold-duotone",

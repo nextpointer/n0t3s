@@ -123,28 +123,8 @@ const NotesFilters = React.memo(function NotesFilters({
 
   return (
     <>
-      {/* Phone: one row - search, palette, filters, view */}
+      {/* Phone: filters on the left, command palette then search on the right */}
       <div className="flex w-full items-center gap-2 sm:hidden">
-        <Button
-          onClick={() => openPalette("notes")}
-          variant="ghost"
-          className="h-9 min-w-0 flex-1 justify-start gap-1.5 rounded-full border-0 bg-foreground/[0.05] px-3 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
-          aria-label="Search notes"
-          title={`Search notes (${mod}O)`}
-        >
-          <SolarIcon icon="search" className="size-4 shrink-0" />
-          <span className="truncate text-[13px] text-muted-foreground">Search</span>
-        </Button>
-        <Button
-          onClick={() => openPalette("commands")}
-          variant="ghost"
-          className="h-9 shrink-0 justify-center rounded-full border-0 bg-foreground/[0.05] px-3 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
-          aria-label="Command palette"
-          title={`Command palette (${mod}P)`}
-        >
-          <SolarIcon icon="palette" className="size-4 shrink-0" />
-        </Button>
-
         <Select value={tagFilter} onValueChange={setTagFilter}>
           <SelectTrigger
             aria-label="Filter by tag"
@@ -188,10 +168,43 @@ const NotesFilters = React.memo(function NotesFilters({
         </Select>
 
         {viewGroup}
+
+        <div className="ml-auto flex flex-1 items-center gap-2">
+          <Button
+            onClick={() => openPalette("commands")}
+            variant="ghost"
+            className="h-9 w-9 shrink-0 justify-center rounded-full border-0 bg-foreground/[0.05] px-0 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
+            aria-label="Command palette"
+            title={`Command palette (${mod}P)`}
+          >
+            <SolarIcon icon="command" className="size-4 shrink-0" />
+          </Button>
+          <Button
+            onClick={() => openPalette("notes")}
+            variant="ghost"
+            className="h-9 min-w-0 flex-1 justify-center rounded-full border-0 bg-foreground/[0.05] px-0 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
+            aria-label="Search notes"
+            title={`Search notes (${mod}O)`}
+          >
+            <SolarIcon icon="search" className="size-4 shrink-0" />
+          </Button>
+        </div>
       </div>
 
       {/* Desktop/tablet */}
       <div className="hidden w-full items-center gap-2 sm:flex">
+        <Button
+          onClick={() => openPalette("commands")}
+          variant="ghost"
+          className="h-9 shrink-0 justify-center gap-2 rounded-full border-0 bg-foreground/[0.05] px-4 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
+          aria-label="Command palette"
+          title={`Command palette (${mod}P)`}
+        >
+          <SolarIcon icon="command" className="size-4 shrink-0" />
+          <kbd className="rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {mod}P
+          </kbd>
+        </Button>
         <Button
           onClick={() => openPalette("notes")}
           variant="ghost"
@@ -203,18 +216,6 @@ const NotesFilters = React.memo(function NotesFilters({
           <span className="text-sm text-muted-foreground">Search</span>
           <kbd className="ml-auto rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
             {mod}O
-          </kbd>
-        </Button>
-        <Button
-          onClick={() => openPalette("commands")}
-          variant="ghost"
-          className="h-9 shrink-0 justify-center gap-2 rounded-full border-0 bg-foreground/[0.05] px-4 text-foreground/75 shadow-none hover:bg-foreground/[0.08] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.1]"
-          aria-label="Command palette"
-          title={`Command palette (${mod}P)`}
-        >
-          <SolarIcon icon="palette" className="size-4 shrink-0" />
-          <kbd className="rounded-md bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-            {mod}P
           </kbd>
         </Button>
 
