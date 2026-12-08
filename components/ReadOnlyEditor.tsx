@@ -8,6 +8,12 @@ import { useTheme } from "next-themes";
 
 interface ReadOnlyEditorProps {
   content: string;
+  /** OverType's normal editor view or the rendered markdown preview. */
+  mode?: "normal" | "preview";
+  /** Collapse every accent onto the body colour (used by the preview). */
+  monochrome?: boolean;
+  /** id for the scrolling element, so a table of contents can drive it. */
+  scrollerId?: string;
 }
 
 // Cache for extracted inner HTML (fast path for re-renders)
@@ -15,7 +21,7 @@ const highlightCache = new Map<string, string>();
 const pendingHighlights = new Set<string>();
 
 export const ReadOnlyEditor = memo(
-  function ReadOnlyEditor({ content }: ReadOnlyEditorProps) {
+  function ReadOnlyEditor({ content, mode, monochrome = false, scrollerId }: ReadOnlyEditorProps) {
     const { resolvedTheme } = useTheme();
     const containerRef = useRef<HTMLDivElement | null>(null);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,6 +34,9 @@ export const ReadOnlyEditor = memo(
       installTagSyntax();
 
       const styles = getComputedStyle(document.documentElement);
+      const read = (name: string) => styles.getPropertyValue(name).trim();
+      const text = read("--editor-text");
+      const colour = (name: string) => (monochrome ? text : read(name));
 
       const [editorInstance] = OverType.init(containerRef.current, {
         value: content,
@@ -38,23 +47,39 @@ export const ReadOnlyEditor = memo(
         mobile: { fontSize: "14px", lineHeight: 1.5 },
         theme: {
           name: "minimal-hierarchy",
+          // The preview layer uses its own palette - without this it falls
+          // back to OverType's default navy.
+          previewColors: {
+            bg: "transparent",
+            text,
+            h1: colour("--editor-h1"),
+            h2: colour("--editor-h2"),
+            h3: colour("--editor-h3"),
+            strong: colour("--editor-strong"),
+            em: colour("--editor-em"),
+            link: colour("--editor-link"),
+            code: colour("--editor-code"),
+            codeBg: read("--editor-code-bg"),
+            blockquote: colour("--editor-blockquote"),
+            hr: read("--editor-hr"),
+          },
           colors: {
             bgPrimary: "transparent",
             bgSecondary: "transparent",
-            text: styles.getPropertyValue("--editor-text").trim(),
-            h1: styles.getPropertyValue("--editor-h1").trim(),
-            h2: styles.getPropertyValue("--editor-h2").trim(),
-            h3: styles.getPropertyValue("--editor-h3").trim(),
-            strong: styles.getPropertyValue("--editor-strong").trim(),
-            em: styles.getPropertyValue("--editor-em").trim(),
-            link: styles.getPropertyValue("--editor-link").trim(),
-            code: styles.getPropertyValue("--editor-code").trim(),
-            codeBg: styles.getPropertyValue("--editor-code-bg").trim(),
-            blockquote: styles.getPropertyValue("--editor-blockquote").trim(),
-            hr: styles.getPropertyValue("--editor-hr").trim(),
-            syntaxMarker: styles.getPropertyValue("--editor-syntax").trim(),
+            text,
+            h1: colour("--editor-h1"),
+            h2: colour("--editor-h2"),
+            h3: colour("--editor-h3"),
+            strong: colour("--editor-strong"),
+            em: colour("--editor-em"),
+            link: colour("--editor-link"),
+            code: colour("--editor-code"),
+            codeBg: read("--editor-code-bg"),
+            blockquote: colour("--editor-blockquote"),
+            hr: read("--editor-hr"),
+            syntaxMarker: monochrome ? text : read("--editor-syntax"),
             cursor: "transparent",
-            selection: styles.getPropertyValue("--editor-selection").trim(),
+            selection: read("--editor-selection"),
           },
         },
         smartLists: true,
@@ -69,7 +94,15 @@ export const ReadOnlyEditor = memo(
           editorRef.current = null;
         }
       };
-    }, [content]);
+    }, [content, monochrome]);
+
+    // Normal = styled markdown in the read-only editor, preview = rendered.
+    useEffect(() => {
+      const editor = editorRef.current;
+      if (!editor || !mode) return;
+      if (mode === "preview") editor.showPreviewMode?.();
+      else editor.showNormalEditMode?.();
+    }, [mode]);
 
     useEffect(() => {
       if (!editorRef.current) return;
@@ -116,6 +149,7 @@ export const ReadOnlyEditor = memo(
       <div className="relative flex flex-col w-full h-full min-h-[60vh]">
         <div
           ref={containerRef}
+          id={scrollerId}
           className="w-full h-full overflow-y-auto note-editor-container custom-scrollbar"
           style={{
             fontFamily: "'Jetbrains Mono', 'Space Mono', monospace",
@@ -125,5 +159,9 @@ export const ReadOnlyEditor = memo(
       </div>
     );
   },
-  (prevProps, nextProps) => prevProps.content === nextProps.content,
+  (prevProps, nextProps) =>
+    prevProps.content === nextProps.content &&
+    prevProps.mode === nextProps.mode &&
+    prevProps.monochrome === nextProps.monochrome &&
+    prevProps.scrollerId === nextProps.scrollerId,
 );
