@@ -27,6 +27,7 @@ export const OG_IMAGE = {
   width: 1200,
   height: 630,
   alt: "n0t3s markdown editor",
+  type: "image/png",
 } as const;
 
 export const SITE_KEYWORDS = [
