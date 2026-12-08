@@ -24,6 +24,9 @@ export const SITE_URL = (() => {
 /** Open Graph card. Drop the rendered 1200x630 image at public/og.png. */
 export const OG_IMAGE = {
   url: "/og.png",
+  // Next only resolves `url` against metadataBase, so build the secure
+  // variant from the origin ourselves.
+  secureUrl: `${SITE_URL}/og.png`,
   width: 1200,
   height: 630,
   alt: "n0t3s markdown editor",
