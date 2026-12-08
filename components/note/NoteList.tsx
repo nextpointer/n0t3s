@@ -388,7 +388,8 @@ const NotesList = React.memo(function NotesList({
       );
     }
     return (
-      <div className="relative flex min-h-full w-full flex-col items-center justify-center px-4 text-center sm:justify-start sm:px-0">
+      <div className="relative flex min-h-full w-full flex-col items-center px-4 text-center sm:px-0">
+        <div className="flex w-full flex-1 flex-col items-center justify-center sm:justify-start">
         <motion.div
           className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
           initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
@@ -478,7 +479,7 @@ const NotesList = React.memo(function NotesList({
         </motion.div>
         <h1
           ref={heroRef}
-          className={`mb-2 w-full text-center text-3xl leading-[1.1] text-foreground/30 md:text-6xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          className={`mb-2 w-full text-center text-3xl leading-[1.1] text-foreground/30 md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
@@ -552,7 +553,7 @@ const NotesList = React.memo(function NotesList({
           </Button>
         </motion.div>
         <motion.div
-          className="mb-4 mt-12 w-full rounded-2xl bg-foreground/[0.04] p-1.5 dark:bg-foreground/[0.06] sm:max-w-[min(100%,calc((100dvh-37rem)*16/9))]"
+          className="mb-4 mt-12 w-full rounded-2xl bg-foreground/[0.04] p-1.5 dark:bg-foreground/[0.06]"
           initial={{ opacity: 0, y: 8, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: LANDING_REVEAL.video / 1000, duration: 0.5, ease: LANDING_EASE }}
@@ -572,8 +573,9 @@ const NotesList = React.memo(function NotesList({
             <source src={demoSrc} type="video/mp4" />
           </video>
         </motion.div>
+        </div>
         <motion.h2
-          className="pointer-events-none fixed inset-x-0 -bottom-3 text-center text-9xl leading-none text-foreground/10 md:-bottom-6 md:text-[9rem] select-none"
+          className="pointer-events-none -mb-6 mt-4 w-full select-none text-center text-9xl leading-none text-foreground/10 md:text-[9rem] [mask-image:linear-gradient(to_bottom,#000,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000,transparent)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 0.6, ease: "easeOut" }}
