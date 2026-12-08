@@ -93,6 +93,41 @@ const HERO_REVEAL_TO = [
   { filter: "blur(0px)", opacity: 1, y: 0 },
 ];
 
+type NetworkInformation = {
+  saveData?: boolean;
+  effectiveType?: string;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+};
+
+/** "poster" = don't fetch any video (data saver / 2G). */
+type DemoTier = "high" | "low" | "poster";
+
+function readDemoTier(): DemoTier {
+  if (typeof navigator === "undefined") return "high";
+  const connection = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+  if (!connection) return "high";
+  if (connection.saveData || connection.effectiveType === "slow-2g" || connection.effectiveType === "2g") {
+    return "poster";
+  }
+  if (connection.effectiveType === "3g") return "low";
+  return "high";
+}
+
+/** Connection quality, so the landing ships the smallest clip that fits. */
+function useDemoTier(): DemoTier {
+  const [tier, setTier] = useState<DemoTier>("high");
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+    setTier(readDemoTier());
+    if (!connection?.addEventListener) return;
+    const onChange = () => setTier(readDemoTier());
+    connection.addEventListener("change", onChange);
+    return () => connection.removeEventListener?.("change", onChange);
+  }, []);
+  return tier;
+}
+
 const NotesList = React.memo(function NotesList({
   notes,
   orderBy,
@@ -150,12 +185,17 @@ const NotesList = React.memo(function NotesList({
   );
   const [heroFmt, setHeroFmt] = useState<Record<string, HeroFormat>>({});
 
-  // Editor demo on the landing: theme-matched clip, lighter file on phones.
+  // Editor demo on the landing: theme-matched clip, lighter file on phones
+  // and on slow connections (see useDemoTier).
   const { resolvedTheme } = useTheme();
   const isPhone = useIsPhone();
+  const demoTier = useDemoTier();
   const demoTheme = resolvedTheme === "light" ? "light" : "dark";
   const demoVariant = isPhone ? "phone" : "desktop";
-  const demoSrc = `/demo/editor-${demoTheme}-${demoVariant}.mp4`;
+  const demoSrc =
+    demoTier === "poster"
+      ? null
+      : `/demo/editor-${demoTheme}-${demoVariant}${demoTier === "low" ? "-low" : ""}.mp4`;
   const demoPoster = `/demo/editor-${demoTheme}-${demoVariant}.webp`;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoTimeRef = useRef(0);
@@ -389,7 +429,11 @@ const NotesList = React.memo(function NotesList({
     }
     return (
       <div className="relative flex min-h-full w-full select-none flex-col items-center px-4 text-center sm:px-0">
-        <div className="flex w-full flex-1 flex-col items-center justify-center pb-8 sm:justify-start sm:pb-0">
+        <div className="flex w-full flex-1 flex-col items-center">
+          {/* my-auto centres vertically when there is room, and collapses to
+              0 when the content is taller than the screen - so nothing gets
+              clipped above the scroll area on short desktops. */}
+          <div className="my-auto flex w-full flex-col items-center pb-8 sm:pb-0">
         <motion.div
           className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.04] px-1 py-0.5 text-muted-foreground/70"
           initial={{ opacity: 0, y: -3, filter: "blur(4px)" }}
@@ -558,24 +602,35 @@ const NotesList = React.memo(function NotesList({
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: LANDING_REVEAL.video / 1000, duration: 0.5, ease: LANDING_EASE }}
         >
-          <video
-            key={demoSrc}
-            ref={videoRef}
-            className="block aspect-video w-full rounded-[10px] object-cover"
-            poster={demoPoster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label="n0t3s editor demo"
-          >
-            <source src={demoSrc} type="video/mp4" />
-          </video>
+          {demoSrc ? (
+            <video
+              key={demoSrc}
+              ref={videoRef}
+              className="block aspect-video w-full rounded-[10px] object-cover"
+              poster={demoPoster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="n0t3s editor demo"
+            >
+              <source src={demoSrc} type="video/mp4" />
+            </video>
+          ) : (
+            // Data saver / 2G: keep the frame, skip the download entirely.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={demoPoster}
+              alt="n0t3s editor demo"
+              className="block aspect-video w-full rounded-[10px] object-cover"
+            />
+          )}
         </motion.div>
+          </div>
         </div>
         <motion.h2
-          className="pointer-events-none mt-2 h-[0.82em] w-full select-none overflow-hidden text-center text-[6rem] leading-none text-foreground/10 sm:-mb-6 sm:mt-4 sm:text-9xl md:text-[9rem] [mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)]"
+          className="pointer-events-none mt-2 h-[0.82em] w-full select-none overflow-hidden text-center text-[6rem] leading-none text-foreground/10 sm:mt-4 sm:text-9xl md:text-[9rem] [mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.55)_55%,transparent_92%)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: LANDING_REVEAL.watermark / 1000, duration: 0.6, ease: "easeOut" }}
