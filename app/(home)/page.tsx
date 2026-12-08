@@ -31,8 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-import { LANDING_EASE, LANDING_REVEAL } from "@/lib/landing-reveal";
+import { LANDING_REVEAL } from "@/lib/landing-reveal";
 
 /**
  * True only after `value` has stayed true for `delay` ms.
@@ -75,20 +74,22 @@ export default function Home() {
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [searchMode, setSearchMode] = useState<"commands" | "notes">("notes");
 
-  // Landing entrance gate. Decided after mount so the server-rendered markup
-  // is identical for both cases: returning to an existing library never hides
-  // the chrome while hydrating (which read as a ~200ms flash), while a true
-  // landing hides it, waits for its slot in the sequence, then reveals it.
-  const [chromeHidden, setChromeHidden] = useState(false);
+  // Landing entrance. A tiny inline script (below) sets `data-landing-intro`
+  // on <html> before the first paint, and CSS hides the chrome while it is
+  // present - so the navbar is never painted and then yanked away. Here we
+  // just drop the attribute once the sequence reaches the chrome, and the CSS
+  // transition brings it in.
   useEffect(() => {
-    if (hasNotesHint) {
-      setChromeHidden(false);
-      return;
+    const root = document.documentElement;
+    if (!root.hasAttribute("data-landing-intro")) return;
+    try {
+      sessionStorage.setItem("n0t3s:landing-intro-played", "1");
+    } catch {
+      // sessionStorage unavailable - the intro may replay on reload.
     }
-    setChromeHidden(true);
-    const timer = setTimeout(() => setChromeHidden(false), LANDING_REVEAL.navbar);
+    const timer = setTimeout(() => root.removeAttribute("data-landing-intro"), LANDING_REVEAL.navbar);
     return () => clearTimeout(timer);
-  }, [hasNotesHint]);
+  }, []);
 
   const handleViewChange = useCallback(
     (v: NotesView) => {
@@ -182,34 +183,29 @@ export default function Home() {
 
   return (
     <>
+      {/* Runs during HTML parsing, before the first paint: on a true landing
+          the chrome is hidden from the very first frame (no flash), and the
+          attribute is dropped later in the reveal. Returning visitors with
+          notes keep their chrome instantly. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{if(localStorage.getItem('${HAS_NOTES_HINT_KEY}')!=='1'&&!sessionStorage.getItem('n0t3s:landing-intro-played'))document.documentElement.setAttribute('data-landing-intro','')}catch(e){}`,
+        }}
+      />
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
         <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
           {/* Side dotted rails: their own layer so they can fade in with the
-              second reveal phase instead of being painted instantly. */}
-          <motion.div
+              chrome instead of being painted instantly. */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden border-x border-dashed border-border/60 md:block"
-            animate={{ opacity: chromeHidden ? 0 : 1 }}
-            transition={chromeHidden ? { duration: 0 } : { duration: 1.2, ease: LANDING_EASE }}
+            className="landing-chrome pointer-events-none absolute inset-0 hidden border-x border-dashed border-border/60 md:block"
           />
           {/* Header */}
-          <motion.div
-            className="-mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6"
-            animate={{ opacity: chromeHidden ? 0 : 1, y: chromeHidden ? -4 : 0 }}
-            transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
-          >
-            <motion.h1
-              className="text-2xl font-semibold tracking-tight"
-              animate={{ x: chromeHidden ? -6 : 0 }}
-              transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
-            >
+          <div className="landing-chrome -mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border/60 px-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-6">
+            <h1 className="text-2xl font-semibold tracking-tight">
               N0T3S
-            </motion.h1>
-            <motion.div
-              className="flex items-center gap-2"
-              animate={{ x: chromeHidden ? 6 : 0 }}
-              transition={chromeHidden ? { duration: 0 } : { duration: 0.4, ease: LANDING_EASE }}
-            >
+            </h1>
+            <div className="flex items-center gap-2">
               <ModeToggle />
               <Button
                 variant="outline"
@@ -291,8 +287,8 @@ export default function Home() {
                   </Button>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           {/* Search + filters */}
           {loading ? (
@@ -352,6 +348,8 @@ export default function Home() {
             className={cn(
               "min-h-0 flex-1 overflow-y-auto -mx-4 px-0 sm:mx-0 sm:px-0",
               "mt-4",
+              // Scroll still works with wheel/touch; the bar itself is hidden.
+              "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
             )}
           >
             {loading && !showLoadingUi ? null : (

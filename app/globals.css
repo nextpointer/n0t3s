@@ -699,3 +699,29 @@
     animation-duration: 1ms !important;
   }
 }
+
+/*
+ * Landing chrome (navbar + side rails).
+ *
+ * The home page's inline script sets `data-landing-intro` on <html> during
+ * parsing when the entrance should play, so the chrome is hidden before the
+ * first paint instead of being shown and then yanked away. Removing the
+ * attribute transitions it back in at its slot in the sequence.
+ */
+.landing-chrome {
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-landing-intro] .landing-chrome {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-chrome {
+    transition-duration: 1ms;
+  }
+}
