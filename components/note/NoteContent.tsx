@@ -28,6 +28,7 @@ import { EditorToolbar, type ToolbarEditor } from "./EditorToolbar";
 import { TagAutocomplete } from "./TagAutocomplete";
 import { WikiLinkAutocomplete } from "./WikiLinkAutocomplete";
 import { registerNoteEditor } from "@/lib/editor-registry";
+import { syncEditorScroll } from "@/lib/editor-sync";
 import { nativeHistory } from "@/lib/editor-history";
 import { rememberEditorSelection, captureEditorSelection, applyToSelection, applyReplacementToEditor, type EditorSelection } from "@/lib/ai-selection";
 import { UseAIActions } from "@/hooks/useAIActions";
@@ -642,7 +643,16 @@ export const NoteContent = memo(
           e.preventDefault();
           e.stopPropagation();
           toast("Note limit reached: no input accepted", { icon: "⚠️" });
+          return;
         }
+        // A big paste re-flows both layers; re-render and re-mirror once the
+        // browser has applied it so the caret cannot end up over stale text.
+        requestAnimationFrame(() => {
+          const instance = editorRef.current;
+          if (!instance) return;
+          instance.updatePreview?.();
+          syncEditorScroll(instance);
+        });
       };
       host.addEventListener("paste", onPaste, true);
       return () => host.removeEventListener("paste", onPaste, true);
@@ -706,8 +716,16 @@ export const NoteContent = memo(
           const safe = contentRef.current;
           if (ta && ta.value !== safe) {
             isExternalUpdateRef.current = true;
-            try { ta.value = safe; ta.dispatchEvent(new Event("input", { bubbles: true })); } catch {}
-            requestAnimationFrame(() => { isExternalUpdateRef.current = false; });
+            try {
+              const caret = Math.min(ta.selectionStart ?? safe.length, safe.length);
+              ta.value = safe;
+              ta.setSelectionRange(caret, caret);
+              ta.dispatchEvent(new Event("input", { bubbles: true }));
+            } catch {}
+            requestAnimationFrame(() => {
+              isExternalUpdateRef.current = false;
+              syncEditorScroll(editorRef.current);
+            });
           }
           return;
         }
@@ -822,6 +840,8 @@ export const NoteContent = memo(
             // reader was rather than yanking it back on the reflow.
             ta.scrollTop = scrollTop;
           }
+          // reinit() re-rendered the preview against the old scroll offset.
+          syncEditorScroll(instance);
         }
       }, 120);
       return () => clearTimeout(id);
@@ -1156,7 +1176,11 @@ export const NoteContent = memo(
           if (highlightFrame) return;
           highlightFrame = requestAnimationFrame(() => {
             highlightFrame = 0;
-            if (editorRef.current) editorRef.current.updatePreview();
+            if (editorRef.current) {
+              editorRef.current.updatePreview();
+              // The highlighted code block changed the preview's metrics.
+              syncEditorScroll(editorRef.current);
+            }
           });
         };
 
@@ -1300,6 +1324,7 @@ export const NoteContent = memo(
         }
         // Keep OverType's internal state/preview in sync with the textarea.
         try { instance.updatePreview?.(); } catch {}
+        requestAnimationFrame(() => syncEditorScroll(instance));
       };
       applyExternal();
       contentRef.current = externalContent;
