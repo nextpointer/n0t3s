@@ -86,12 +86,12 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
       {/* Desktop: word/char counter, vertically middle-aligned with the bottom
           icons (shares their md:mt-10 offset). Hidden on phone. */}
       <div
-        className="note-stats pointer-events-none hidden md:mt-10 md:flex items-center gap-3 text-[10px] tracking-[0.16em] text-foreground/35 md:p-1"
+        className="note-stats pointer-events-none hidden md:mt-10 md:flex items-center gap-3 text-[10px] tracking-[0.16em] text-muted-foreground md:p-1"
         style={{ fontFamily: "'Jetbrains Mono', 'Space Mono', monospace" }}
         aria-label={`${stats.words} words, ${stats.chars} characters`}
       >
         <span>{stats.words.toLocaleString()} words</span>
-        <span aria-hidden className="text-foreground/20">·</span>
+        <span aria-hidden className="text-muted-foreground/60">·</span>
         <span>{stats.chars.toLocaleString()} chars</span>
       </div>
       <div className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-3 md:px-0">

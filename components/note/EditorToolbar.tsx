@@ -257,7 +257,7 @@ export const EditorToolbar = memo(function EditorToolbar({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (spec.custom ? customRun(spec.custom) : spec.actionId && run(spec.actionId))}
                 className={cn(
-                  "size-8 rounded-md text-muted-foreground/55 transition-colors",
+                  "size-8 rounded-md text-muted-foreground transition-colors",
                   "hover:bg-accent hover:text-foreground/90",
                   "data-[active]:bg-accent data-[active]:text-foreground",
                   "disabled:opacity-35",
@@ -280,7 +280,7 @@ export const EditorToolbar = memo(function EditorToolbar({
             aria-label={`View mode: ${VIEW_MODES[viewMode].label}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setViewPickerOpen(true)}
-            className="size-8 shrink-0 rounded-md text-muted-foreground/55 transition-colors hover:bg-accent hover:text-foreground/90"
+            className="size-8 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground/90"
           >
             <CurrentIcon className="size-[15px]" />
           </Button>
@@ -328,7 +328,7 @@ export const EditorToolbar = memo(function EditorToolbar({
               title={`View: ${VIEW_MODES[viewMode].label}`}
               aria-label={`View mode: ${VIEW_MODES[viewMode].label}`}
               onMouseDown={(e) => e.preventDefault()}
-              className="size-8 shrink-0 rounded-md text-muted-foreground/55 transition-colors hover:bg-accent hover:text-foreground/90"
+              className="size-8 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground/90"
             >
               <CurrentIcon className="size-[15px]" />
             </Button>

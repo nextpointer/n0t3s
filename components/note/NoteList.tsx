@@ -510,7 +510,7 @@ const NotesList = React.memo(function NotesList({
                 className={`inline-flex h-5 items-center justify-center rounded-full px-1.5 text-[9px] font-medium tracking-wide transition-all ${
                   heroFont === font.id
                     ? "bg-foreground/[0.07] text-foreground/80"
-                    : "text-muted-foreground/70 hover:bg-foreground/[0.05] hover:text-foreground/80"
+                    : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground/80"
                 }`}
                 aria-label={`${font.label} font`}
                 aria-pressed={heroFont === font.id}
@@ -523,7 +523,7 @@ const NotesList = React.memo(function NotesList({
         </motion.div>
         <h1
           ref={heroRef}
-          className={`mb-2 w-full text-center text-[30px] leading-[1.1] text-foreground/30 sm:text-3xl md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
+          className={`mb-2 w-full text-center text-[30px] leading-[1.1] text-foreground/45 dark:text-foreground/30 sm:text-3xl md:text-5xl outline-none ${heroFont === "mono" ? "tracking-[-0.08em]" : "tracking-tight"} ${heroFont === "inter" ? "font-light" : "font-thin"}`}
           style={{ fontFamily: heroFontFamily }}
         >
           <BlurText
