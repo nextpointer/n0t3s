@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { cn } from "@/lib/utils";
+import { CONFIRM_DIALOG } from "@/lib/dialog-styles";
 import { LANDING_REVEAL } from "@/lib/landing-reveal";
 
 /**
@@ -394,25 +395,26 @@ export default function Home() {
                     Delete
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="rounded-2xl">
+                <AlertDialogContent className={CONFIRM_DIALOG.content}>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>
+                    <AlertDialogTitle className={CONFIRM_DIALOG.title}>
                       Permanently delete{" "}
                       {selectedCount === 1 ? "1 note" : `${selectedCount} notes`}
                       ?
                     </AlertDialogTitle>
-                    <AlertDialogDescription>
+                    <AlertDialogDescription className={CONFIRM_DIALOG.description}>
                       This removes them from this device&apos;s storage — the
                       notes and their &quot;#&quot;tags are gone for good and
                       cannot be recovered.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                  <AlertDialogFooter className={CONFIRM_DIALOG.footer}>
+                    <AlertDialogCancel className={CONFIRM_DIALOG.cancel}>Cancel</AlertDialogCancel>
                     <AlertDialogAction
-                      className={cn(buttonVariants({ variant: "destructive" }), "rounded-xl")}
+                      className={cn(buttonVariants({ variant: "destructive" }), CONFIRM_DIALOG.confirm)}
                       onClick={() => void deleteSelected()}
                     >
+                      <SolarIcon icon="delete" className="size-3.5" />
                       Delete {selectedCount === 1 ? "note" : `${selectedCount} notes`}
                     </AlertDialogAction>
                   </AlertDialogFooter>

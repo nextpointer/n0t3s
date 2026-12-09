@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { deleteDialogOpenAtom, currentNoteAtom } from "@/store/noteAtom";
 import { deleteNote } from "@/lib/storage";
+import { CONFIRM_DIALOG } from "@/lib/dialog-styles";
+import { SolarIcon } from "@/lib/icons";
 import toast from "react-hot-toast";
 import { transitionPush } from "@/lib/view-transition";
 
@@ -36,27 +38,28 @@ export const DeleteDialog = memo(function DeleteDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent showCloseButton={false} className={CONFIRM_DIALOG.content}>
         <DialogHeader>
-          <DialogTitle>Delete Note</DialogTitle>
+          <DialogTitle className={CONFIRM_DIALOG.title}>Delete note</DialogTitle>
         </DialogHeader>
-        <DialogDescription>
-          Are you sure you want to delete this note? This action cannot be
+        <DialogDescription className={CONFIRM_DIALOG.description}>
+          This removes the note and its tags from this device. It cannot be
           undone.
         </DialogDescription>
-        <div className="flex justify-end gap-2 mt-4">
+        <div className={CONFIRM_DIALOG.footer}>
           <Button
             variant="outline"
             onClick={() => setOpen(false)}
-            className="shadow-none rounded-2xl"
+            className={CONFIRM_DIALOG.cancel}
           >
             Cancel
           </Button>
           <Button
             variant="destructive"
             onClick={handleConfirm}
-            className="shadow-none rounded-2xl"
+            className={CONFIRM_DIALOG.confirm}
           >
+            <SolarIcon icon="delete" className="size-3.5" />
             Delete
           </Button>
         </div>
