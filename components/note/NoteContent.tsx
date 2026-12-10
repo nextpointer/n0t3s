@@ -29,11 +29,13 @@ import { TagAutocomplete } from "./TagAutocomplete";
 import { WikiLinkAutocomplete } from "./WikiLinkAutocomplete";
 import { registerNoteEditor } from "@/lib/editor-registry";
 import { syncEditorScroll } from "@/lib/editor-sync";
+import { sanitizePastedText } from "@/lib/text-sanitize";
 import { nativeHistory } from "@/lib/editor-history";
 import { rememberEditorSelection, captureEditorSelection, applyToSelection, applyReplacementToEditor, type EditorSelection } from "@/lib/ai-selection";
 import { UseAIActions } from "@/hooks/useAIActions";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { SolarIcon, type IconId } from "@/lib/icons";
+import { CopyIcon } from "@/components/icons/BrandIcons";
 import { MAX_AI_SELECTION_CHARS, MAX_NOTE_CHARS } from "@/lib/limits";
 import toast from "react-hot-toast";
 
@@ -645,12 +647,33 @@ export const NoteContent = memo(
           toast("Note limit reached: no input accepted", { icon: "⚠️" });
           return;
         }
-        // A big paste re-flows both layers; re-render and re-mirror once the
-        // browser has applied it so the caret cannot end up over stale text.
+        // Clipboard text from chat UIs carries invisible characters
+        // (nbsp, zero-width marks, entities) that wrap differently in the
+        // textarea and the preview, which is what drifts the caret.
+        const clean = sanitizePastedText(text);
+        if (clean !== text) {
+          e.preventDefault();
+          ta.focus();
+          try {
+            document.execCommand("insertText", false, clean);
+          } catch {
+            ta.setRangeText(clean, start, end, "end");
+            ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: clean }));
+          }
+        }
+        // The input event already re-rendered the preview; doing it again
+        // here made a big paste stutter. Just settle the caret and bring both
+        // layers to it on the next frame.
         requestAnimationFrame(() => {
           const instance = editorRef.current;
-          if (!instance) return;
-          instance.updatePreview?.();
+          const textarea = instance?.textarea as HTMLTextAreaElement | undefined;
+          if (!instance || !textarea) return;
+          const lineHeight = parseFloat(getComputedStyle(textarea).lineHeight) || 26;
+          const caretLine = textarea.value.slice(0, textarea.selectionStart ?? 0).split("\n").length - 1;
+          textarea.scrollTop =
+            textarea.selectionStart === textarea.value.length
+              ? textarea.scrollHeight
+              : Math.max(0, caretLine * lineHeight - textarea.clientHeight / 3);
           syncEditorScroll(instance);
         });
       };
@@ -1186,8 +1209,10 @@ export const NoteContent = memo(
 
         const syncShikiHighlighter = (code: string, language: string) => {
           const normalizedLang = normalizeLang(language);
-          // Unknown language: return the source untouched and skip the worker.
-          if (!normalizedLang) return code;
+          // Unknown language: skip the worker. An empty string means "no
+          // highlight", so OverType keeps its escaped source - returning the
+          // raw code would be treated as highlighted HTML and swallow lines.
+          if (!normalizedLang) return "";
 
           const cacheKey = `${normalizedLang}:${currentShikiTheme}:${code}`;
           const cached = highlightCache.get(cacheKey);
@@ -1206,7 +1231,7 @@ export const NoteContent = memo(
               .catch((error) => console.warn("Shiki highlighting failed:", error))
               .finally(() => pendingHighlights.delete(cacheKey));
           }
-          return code;
+          return "";
         };
 
         editorInstance.setCodeHighlighter(syncShikiHighlighter);
@@ -1411,7 +1436,7 @@ export const NoteContent = memo(
                             closeCtxMenu();
                           }}
                         >
-                          <SolarIcon icon="copy" className={icon} />
+                          <CopyIcon size={14} className={icon} />
                           <span>Copy</span>
                         </button>
                         <button

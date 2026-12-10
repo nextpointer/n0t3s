@@ -119,6 +119,7 @@ export const HistoryControls = memo(function HistoryControls() {
       <Button
         variant="ghost"
         size="sm"
+        className="size-8 px-0"
         onMouseDown={keepFocus}
         onClick={handleUndo}
         disabled={!canUndo}
@@ -130,6 +131,7 @@ export const HistoryControls = memo(function HistoryControls() {
       <Button
         variant="ghost"
         size="sm"
+        className="size-8 px-0"
         onMouseDown={keepFocus}
         onClick={handleRedo}
         disabled={!canRedo}

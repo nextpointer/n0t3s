@@ -4,6 +4,7 @@ import { aiEnabledAtom, aiLoadingAtom } from "@/store/noteAtom";
 import toast from "react-hot-toast";
 import { AIAction } from "@/lib/types";
 import { MAX_AI_SELECTION_CHARS } from "@/lib/limits";
+import { sanitizePastedText } from "@/lib/text-sanitize";
 
 function showProcessingToast(onCancel: () => void): string {
   return toast.custom(
@@ -75,8 +76,11 @@ export function UseAIActions() {
           throw new Error(data?.error || "AI request failed");
         }
 
-        const result = typeof data?.result === "string" ? data.result : null;
-        if (!result) throw new Error("AI request failed");
+        const raw = typeof data?.result === "string" ? data.result : null;
+        if (!raw) throw new Error("AI request failed");
+        // Same cleanup as a paste: model output can carry nbsp / zero-width
+        // characters that desync the editor overlay.
+        const result = sanitizePastedText(raw);
 
         toast.dismiss(toastId);
         // Dialog-driven flows (edit) manage their own UI/feedback.
