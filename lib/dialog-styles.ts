@@ -10,5 +10,5 @@ export const CONFIRM_DIALOG = {
   description: "text-[13px] leading-relaxed text-muted-foreground",
   footer: "mt-1 flex justify-end gap-2",
   cancel: "h-8 rounded-xl px-3 text-xs shadow-none",
-  confirm: "h-8 rounded-xl px-3 text-xs shadow-none",
+  confirm: "h-8 rounded-xl px-3 text-xs",
 } as const;

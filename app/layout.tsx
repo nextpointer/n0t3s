@@ -127,6 +127,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Runs while parsing, before the first paint, exactly like the theme
+            script: on a true landing the chrome is hidden from the first
+            frame instead of after hydration. Server-rendered on purpose - a
+            <script> rendered by a client component never executes and warns.
+            Keys mirror HAS_NOTES_HINT_KEY and the intro-played flag. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(location.pathname==="/"&&localStorage.getItem('n0t3s:has-notes')!=="1"&&!sessionStorage.getItem("n0t3s:landing-intro-played"))document.documentElement.setAttribute("data-landing-intro","")}catch(e){}`,
+          }}
+        />
         <script
           type="application/ld+json"
           // Static, app-authored data - never user input.

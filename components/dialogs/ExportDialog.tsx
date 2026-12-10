@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { CopyIcon } from "@/components/icons/BrandIcons";
 import { SolarIcon, type IconId } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { exportDialogOpenAtom, currentNoteAtom } from "@/store/noteAtom";
@@ -187,6 +188,8 @@ export const ExportDialog = memo(function ExportDialog() {
           >
             {busy === actionTile.id ? (
               <span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" />
+            ) : actionTile.icon === "copy" ? (
+              <CopyIcon size={16} className="mr-2 text-muted-foreground" />
             ) : (
               <SolarIcon icon={actionTile.icon} className="mr-2 size-4 text-muted-foreground" />
             )}

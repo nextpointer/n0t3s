@@ -184,15 +184,6 @@ export default function Home() {
 
   return (
     <>
-      {/* Runs during HTML parsing, before the first paint: on a true landing
-          the chrome is hidden from the very first frame (no flash), and the
-          attribute is dropped later in the reveal. Returning visitors with
-          notes keep their chrome instantly. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `try{if(localStorage.getItem('${HAS_NOTES_HINT_KEY}')!=='1'&&!sessionStorage.getItem('n0t3s:landing-intro-played'))document.documentElement.setAttribute('data-landing-intro','')}catch(e){}`,
-        }}
-      />
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
         <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
           {/* Side dotted rails: their own layer so they can fade in with the
@@ -272,8 +263,8 @@ export default function Home() {
                     size="icon"
                     onClick={() => void handleNewTempNote()}
                     className="h-9 w-9 rounded-l-xl rounded-r-none border-r-0"
-                    aria-label="New temp note"
-                    title="New temp note (24h)"
+                    aria-label="Temporary note"
+                    title="Temporary note (24h)"
                   >
                     <SolarIcon icon="temp" className="size-4" />
                   </Button>

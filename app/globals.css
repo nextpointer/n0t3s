@@ -725,3 +725,13 @@ html[data-landing-intro] .landing-chrome {
     transition-duration: 1ms;
   }
 }
+
+/*
+ * The interface reads a touch small at 100%, so desktop opens at 110%.
+ * Phones keep 100% - their landing is tuned to fit exactly one screen.
+ */
+@media (min-width: 640px) {
+  html {
+    font-size: 110%;
+  }
+}
