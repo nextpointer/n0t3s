@@ -95,6 +95,10 @@ export const UI = {
   image: "solar:document-bold-duotone",
   text: "solar:document-text-bold-duotone",
   toc: "solar:list-bold-duotone",
+  // notes list view modes (duotone, like the rest of the set)
+  viewList: "solar:list-bold-duotone",
+  viewGrid: "solar:widget-3-bold-duotone",
+  viewMasonry: "solar:widget-2-bold-duotone",
 } as const;
 
 export type IconId = keyof typeof UI;
@@ -118,7 +122,7 @@ export function SolarIcon({
   title?: string;
 }) {
   return (
-    <Icon icon={UI[icon]} aria-hidden="true" className={className} style={style}>
+    <Icon icon={UI[icon]} ssr aria-hidden="true" className={className} style={style}>
       {title ? <title>{title}</title> : null}
     </Icon>
   );
