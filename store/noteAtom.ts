@@ -42,6 +42,9 @@ export const viewModeAtom = atom<ViewMode>("edit");
 /** Table of contents visibility (right rail on wide screens, sheet on phones). */
 export const showTocAtom = atom<boolean>(false);
 
+/** Whether the TOC surface (rail or sheet) is currently shown. */
+export const tocOpenAtom = atom<boolean>(true);
+
 /** Home notes view layout. Persisted so the chosen view reopens next time. */
 export type NotesView = "list" | "grid" | "masonry";
 export const notesViewAtom = atom<NotesView>("list");

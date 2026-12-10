@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useAtom, useAtomValue } from "jotai";
-import { contentAtom, persistShowToc, showTocAtom } from "@/store/noteAtom";
+import { contentAtom, showTocAtom, tocOpenAtom, zenMode } from "@/store/noteAtom";
 import { getNoteEditor } from "@/lib/editor-registry";
 import { extractToc, type TocItem } from "@/lib/toc";
 import { SheetLite } from "@/components/ui/sheet-lite";
@@ -27,7 +27,7 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** Connector x-offset: the shallowest heading in the note sits on the rail. */
 const xFor = (level: number, base: number) => (level - base) * 12;
 /** Below this the 224px rail no longer fits beside the note column. */
-const PANEL_QUERY = "(min-width: 1480px)";
+const PANEL_QUERY = "(min-width: 1590px)";
 
 function findScroller(from: HTMLElement | null): HTMLElement | null {
   let el = from;
@@ -241,6 +241,14 @@ export const TocList = memo(function TocList({
 }) {
   const [ref, overflowing] = useOverflow();
   const base = useMemo(() => (items.length ? Math.min(...items.map((i) => i.level)) : 1), [items]);
+  // Resizing changes the list height without changing its content, so the
+  // measured extent has to be refreshed explicitly.
+  const [resizeTick, setResizeTick] = useState(0);
+  useEffect(() => {
+    const onResize = () => setResizeTick((t) => t + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Report the curve's vertical extent so the parent can split the dotted rail
   // around it (dotted above, curve, dotted below).
@@ -265,7 +273,7 @@ export const TocList = memo(function TocList({
     const top = fr.top + fr.height / 2 - er.top;
     onCurveExtent({ top, height: Math.max(0, lr.top + lr.height / 2 - er.top - top) });
     return () => onCurveExtent(null);
-  }, [coverRail, items.length, overflowing, ref, onCurveExtent]);
+  }, [coverRail, items.length, overflowing, ref, onCurveExtent, resizeTick]);
 
   // Keep the active entry in view - this is what makes the outline follow the
   // editor when notes are switched or the editor is scrolled. Re-runs once the
@@ -340,41 +348,39 @@ export const TocRail = memo(function TocRail({ top, bottom }: { top: number | nu
 
 export const TableOfContents = memo(function TableOfContents() {
   const content = useAtomValue(contentAtom);
-  const [enabled, setEnabled] = useAtom(showTocAtom);
+  const enabled = useAtomValue(showTocAtom);
   const items = useMemo(() => extractToc(content), [content]);
   const active = useActiveItem(items);
   const compact = useCompactToc();
-  const [open, setOpen] = useState(false);
+  const zen = useAtomValue(zenMode);
+  // Shared with the bottom-bar button so it can show an active state.
+  const [tocOpen, setTocOpen] = useAtom(tocOpenAtom);
   const [curveExtent, setCurveExtent] = useState<{ top: number; height: number } | null>(null);
-
-  // Growing into the permanent rail closes the sheet.
-  useEffect(() => {
-    if (!compact) setOpen(false);
-  }, [compact]);
+  const asideRef = useRef<HTMLElement>(null);
+  const [railInset, setRailInset] = useState(12);
+  // Where the curve can start inside the note column: the rail's own top plus
+  // its padding. Measured so the dotted segments always meet the curve.
+  useLayoutEffect(() => {
+    const el = asideRef.current;
+    if (!el) return;
+    const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+    setRailInset(el.offsetTop + pad);
+  }, [curveExtent, compact, enabled]);
 
   // The bottom-bar button drives whichever surface fits the viewport.
   useEffect(() => {
     const onToc = () => {
-      if (!enabled) {
-        setEnabled(true);
-        persistShowToc(true);
-        if (compact) setOpen(true);
-        return;
-      }
-      if (compact) setOpen((v) => !v);
-      else {
-        setEnabled(false);
-        persistShowToc(false);
-      }
+      // Only hide/unhide: the feature itself is owned by the config switch.
+      setTocOpen((v) => !v);
     };
     window.addEventListener("note:toc", onToc);
     return () => window.removeEventListener("note:toc", onToc);
-  }, [enabled, compact, setEnabled]);
+  }, [setTocOpen]);
 
   const onJump = useCallback((item: TocItem) => {
     jumpTo(item);
-    setOpen(false);
-  }, []);
+    setTocOpen(false);
+  }, [setTocOpen]);
 
   // The note column's right border now lives here so the TOC can replace it
   // with the curve: dotted above, curve, dotted below. `top` is the aside's
@@ -383,19 +389,26 @@ export const TableOfContents = memo(function TableOfContents() {
   // dotted curve round differently, and without the gap both could paint at
   // the junction.
   const RAIL_GAP = 3;
-  const railTop = curveExtent ? Math.max(0, 12 + curveExtent.top - RAIL_GAP) : 0;
-  const railBottom = curveExtent ? 12 + curveExtent.top + curveExtent.height + RAIL_GAP : 0;
+  const railTop = curveExtent ? Math.max(0, railInset + curveExtent.top - RAIL_GAP) : 0;
+  const railBottom = curveExtent ? railInset + curveExtent.top + curveExtent.height + RAIL_GAP : 0;
 
   return (
     <>
-      <TocRail top={enabled && !compact && curveExtent ? railTop : null} bottom={enabled && !compact && curveExtent ? railBottom : null} />
+      {/* Zen hides the chrome: keep the rail only while the TOC itself is up. */}
+      {(!zen || (enabled && !compact && tocOpen)) && (
+        <TocRail top={enabled && !compact && tocOpen && curveExtent ? railTop : null} bottom={enabled && !compact && tocOpen && curveExtent ? railBottom : null} />
+      )}
 
       {enabled && (
       <>
       {/* Wide: transparent rail hugging the right dotted border, full height */}
       <aside
+        ref={asideRef}
         aria-label="Table of contents"
-        className="absolute inset-y-0 left-full z-20 -ml-px hidden w-56 py-3 min-[1480px]:block"
+        className={cn(
+          "absolute bottom-0 left-full top-12 z-20 -ml-px w-48 py-3",
+          tocOpen && !compact ? "hidden min-[1590px]:block" : "hidden",
+        )}
       >
         <TocList
           items={items}
@@ -408,7 +421,7 @@ export const TableOfContents = memo(function TableOfContents() {
       </aside>
 
       {/* Compact: right-side sheet */}
-      <SheetLite open={open} onClose={() => setOpen(false)} side="right">
+      <SheetLite open={compact && tocOpen} onClose={() => setTocOpen(false)} side="right">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="flex items-center gap-2 text-[11px] font-medium capitalize text-muted-foreground/50">
             <SolarIcon icon="toc" className="size-3.5" />
@@ -416,7 +429,7 @@ export const TableOfContents = memo(function TableOfContents() {
           </span>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => setTocOpen(false)}
             aria-label="Close contents"
             className="rounded-full p-1.5 text-muted-foreground/60 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
           >

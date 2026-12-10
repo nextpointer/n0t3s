@@ -18,8 +18,10 @@ import {
   contentAtom,
   titleAtom,
   showTocAtom,
+  tocOpenAtom,
 } from "@/store/noteAtom";
 import { SolarIcon } from "@/lib/icons";
+import { CopyIcon } from "@/components/icons/BrandIcons";
 import { ConfigMenu } from "./ConfigMenu";
 import { transitionPush } from "@/lib/view-transition";
 import { canCopyText, getPlainText } from "@/lib/export-note";
@@ -51,6 +53,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
   const content = useAtomValue(contentAtom);
   const title = useAtomValue(titleAtom);
   const showToc = useAtomValue(showTocAtom);
+  const tocOpen = useAtomValue(tocOpenAtom);
   const [copyBusy, setCopyBusy] = useState(false);
 
   const stats = useMemo(() => {
@@ -94,14 +97,21 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
         <span aria-hidden className="text-muted-foreground/60">·</span>
         <span>{stats.chars.toLocaleString()} chars</span>
       </div>
-      <div className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-3 md:px-0">
+      <div className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-1 md:px-0">
       {showToc && (
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("note:toc"))}
           aria-label="Table of contents"
+          aria-pressed={tocOpen}
           title="Contents"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground transition-[opacity,background-color] hover:text-foreground md:mt-10 md:size-8"
+          // Inline so the on/off state is visible regardless of utility order:
+          // lit chip while the TOC is up, dimmed when it is hidden.
+          style={{
+            opacity: tocOpen ? 1 : 0.4,
+            backgroundColor: tocOpen ? "color-mix(in srgb, currentColor 10%, transparent)" : "transparent",
+          }}
         >
           <SolarIcon icon="toc" className="size-[15px] pointer-events-none" />
         </button>
@@ -113,7 +123,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           onClick={() => setSearchOpen("notes")}
           aria-label="Open notes list"
           title="Notes (Ctrl+O)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
           <SolarIcon icon="notes" className="size-[15px] pointer-events-none" />
         </button>
@@ -125,7 +135,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           onClick={() => setSearchOpen("commands")}
           aria-label="Command palette"
           title="Commands (Ctrl+P)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
           <SolarIcon icon="search" className="size-[15px] pointer-events-none" />
         </button>
@@ -137,10 +147,13 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
         aria-pressed={previewing}
         aria-label="Toggle read mode"
         title="Read mode (Ctrl+/)"
-        className={cn(
-          "cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 transition-colors",
-          previewing ? "text-foreground/90" : "text-foreground/45 hover:text-foreground/90",
-        )}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground transition-[opacity,background-color] hover:text-foreground md:mt-10 md:size-8"
+        // Same lit/dim treatment as the contents button so mode state reads
+        // at a glance.
+        style={{
+          opacity: previewing ? 1 : 0.4,
+          backgroundColor: previewing ? "color-mix(in srgb, currentColor 10%, transparent)" : "transparent",
+        }}
       >
         <SolarIcon icon="read" className="size-[15px] pointer-events-none" />
       </button>
@@ -151,7 +164,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           onClick={handleToggleZen}
           aria-label="Exit zen mode"
           title="Exit zen mode (Ctrl+Shift+Z)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
           <SolarIcon icon="zenExit" className="size-[15px] pointer-events-none" />
         </button>
@@ -161,7 +174,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           onClick={handleToggleZen}
           aria-label="Enter zen mode"
           title="Zen mode (Ctrl+Shift+Z)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
           <SolarIcon icon="zen" className="size-[15px] pointer-events-none" />
         </button>
@@ -175,7 +188,7 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           onClick={() => transitionPush(router, "/help")}
           aria-label="Help and shortcuts"
           title="Help & shortcuts (?)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
           <SolarIcon icon="help" className="size-[15px] pointer-events-none" />
         </button>
@@ -208,13 +221,13 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
           title={!copyAllowed ? "Note too large to copy" : noteIsEmpty ? "Nothing to copy" : "Copy note"}
           disabled={copyBusy || !copyAllowed || noteIsEmpty}
           className={cn(
-            "order-first cursor-pointer rounded-full p-2.5 transition-colors md:order-last md:mt-10 md:p-1",
+            "order-first flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors md:order-last md:mt-10 md:size-8",
             copyBusy || !copyAllowed || noteIsEmpty
               ? "text-foreground/20"
               : "text-foreground/45 hover:text-foreground/90",
           )}
         >
-          <SolarIcon icon="copy" className="size-[15px] pointer-events-none" />
+          <CopyIcon size={15} />
         </button>
       )}
       </div>

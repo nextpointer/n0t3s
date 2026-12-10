@@ -99,7 +99,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
 
   const rows = (
     <div className="px-1 pt-2.5 pb-1 min-w-0">
-      <div className="px-2.5 pb-1 text-[10px] font-medium capitalize  tracking-widest text-muted-foreground/40">
+      <div className="px-2.5 pb-1 text-[10px] font-medium capitalize  tracking-widest text-muted-foreground/60">
         Appearance
       </div>
       <div className="mx-1.5 mb-2 flex items-center gap-1 rounded-lg bg-muted/40 p-1">
@@ -127,7 +127,7 @@ export const ConfigMenu = memo(function ConfigMenu() {
         </button>
       </div>
 
-      <div className="px-2.5 pt-1 pb-1 text-[10px] font-medium capitalize tracking-widest text-muted-foreground/40">
+      <div className="px-2.5 pt-1 pb-1 text-[10px] font-medium capitalize tracking-widest text-muted-foreground/60">
         Editor
       </div>
       <div className="px-2.5 pt-1 pb-4">
@@ -143,8 +143,8 @@ export const ConfigMenu = memo(function ConfigMenu() {
       </div>
       <div className="px-2.5 pb-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[10px] font-medium capitalize tracking-widest text-muted-foreground/40">Font</span>
-          <span className="text-[10px] text-muted-foreground/50 capitalize">{fontFamily}</span>
+          <span className="text-[10px] font-medium capitalize tracking-widest text-muted-foreground/60">Font</span>
+          <span className="text-[10px] text-muted-foreground/70 capitalize">{fontFamily}</span>
         </div>
         <div className="flex items-center gap-1 rounded-lg bg-muted/40 p-1">
           {(["mono", "sans"] as const).map((f) => (
@@ -198,9 +198,9 @@ export const ConfigMenu = memo(function ConfigMenu() {
           onClick={() => setSheetOpen(true)}
           aria-label="Config"
           title="Config (appearance, font, toolbar, saves)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
-          <SolarIcon icon="config" className="size-[15px] pointer-events-none" />
+          <SolarIcon icon="settings" className="size-[15px] pointer-events-none" />
         </button>
         <SheetLite open={sheetOpen} onClose={() => setSheetOpen(false)} className="pb-1 shadow-none">
           {rows}
@@ -216,9 +216,9 @@ export const ConfigMenu = memo(function ConfigMenu() {
           type="button"
           aria-label="Config"
           title="Config (appearance, font, toolbar, saves)"
-          className="cursor-pointer rounded-full p-2.5 md:mt-10 md:p-1 text-foreground/45 transition-colors hover:text-foreground/90"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-foreground/90 md:mt-10 md:size-8"
         >
-          <SolarIcon icon="config" className="size-[15px] pointer-events-none" />
+          <SolarIcon icon="settings" className="size-[15px] pointer-events-none" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -29,6 +29,8 @@ import { useNoteOperations } from "@/hooks/useNoteOperations";
 import { Note } from "@/lib/types";
 import { ExportDialog } from "@/components/dialogs/ExportDialog";
 import { UseAIShortcuts } from "@/hooks/useAIshortcuts";
+import { SolarIcon } from "@/lib/icons";
+import toast from "react-hot-toast";
 import { CommandMenu } from "@/components/CommandMenu";
 import { isNoteTooLarge, MAX_NOTE_CHARS, formatCharLimit } from "@/lib/limits";
 
@@ -67,6 +69,17 @@ export default function Page() {
   // Initialize auto-save functionality
   const { save } = useNoteOperations();
   UseAIShortcuts();
+
+  // Temporary notes clean themselves up - say so once when one opens.
+  const tempNoticeFor = loadedNote?.expiresAt ? loadedNote.id : null;
+  useEffect(() => {
+    if (!tempNoticeFor) return;
+    toast("Temporary note - it deletes itself in 24 hours", {
+      id: `temp-${tempNoticeFor}`,
+      icon: <SolarIcon icon="temp" className="size-4" />,
+      duration: 4000,
+    });
+  }, [tempNoticeFor]);
 
   // The command palette's Save runs this event instead of importing the
   // hook again — route it to the real save so the ⌘S entry isn't a no-op.

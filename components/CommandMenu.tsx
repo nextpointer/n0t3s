@@ -48,6 +48,7 @@ import {
   zenMode,
 } from "@/store/noteAtom";
 import { getNoteEditor } from "@/lib/editor-registry";
+import { SolarIcon } from "@/lib/icons";
 import { transitionPush } from "@/lib/view-transition";
 import { canCopyText, getPlainText } from "@/lib/export-note";
 
@@ -470,11 +471,8 @@ export const CommandMenu = React.memo(function CommandMenu({
   const body = (
     <>
       {/* Input */}
-      <div className="flex items-center gap-3 px-4 h-10 border-b">
-        <svg className="size-4 shrink-0 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
+      <div className="flex items-center gap-3 px-4 h-10">
+        <SolarIcon icon="search" className="size-4 shrink-0 text-muted-foreground/70" />
         <input
           ref={inputRef}
           className="flex-1 bg-transparent text-base outline-none sm:text-sm placeholder:text-muted-foreground/50"
@@ -488,11 +486,11 @@ export const CommandMenu = React.memo(function CommandMenu({
       {/* Results */}
       <div ref={listRef} className="max-h-[45svh] md:max-h-[340px] overflow-y-auto overscroll-contain py-1.5">
         {lenRef.current === 0 ? (
-          <div className="py-8 text-center text-sm text-muted-foreground/50">No results</div>
+          <div className="py-8 text-center text-sm text-muted-foreground/70">No results</div>
         ) : (
           sections.map((sec) => (
             <div key={sec.h}>
-              <div className="px-4 pt-3 pb-1.5 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/40">
+              <div className="px-4 pt-3 pb-1.5 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/55">
                 {sec.h}
               </div>
               {sec.items.map((item) => {
@@ -507,15 +505,15 @@ export const CommandMenu = React.memo(function CommandMenu({
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <span className="truncate">{item.label}</span>
-                      {item.kind === "tag" && <span className="text-muted-foreground/30 text-xs">#{item.tag}</span>}
+                      {item.kind === "tag" && <span className="text-xs text-muted-foreground/60">#{item.tag}</span>}
                       {item.kind === "note" && item.sub && (
-                        <span className="text-muted-foreground/30 text-xs truncate hidden sm:inline">{item.sub}</span>
+                        <span className="hidden truncate text-xs text-muted-foreground/60 sm:inline">{item.sub}</span>
                       )}
                     </span>
                     <span className="flex items-center gap-2 shrink-0 ml-2">
-                      {item.kind === "ai" && <span className="text-[10px] text-muted-foreground/30 font-medium">AI</span>}
+                      {item.kind === "ai" && <span className="text-[10px] font-medium text-muted-foreground/60">AI</span>}
                       {item.shortcut && (
-                        <kbd className="text-[10px] text-muted-foreground/40 font-mono bg-muted/30 px-1.5 py-0.5 rounded">
+                        <kbd className="inline-flex h-[18px] items-center justify-center rounded-md bg-foreground/[0.06] px-1.5 font-mono text-[10px] leading-none text-muted-foreground">
                           {item.shortcut}
                         </kbd>
                       )}
@@ -529,7 +527,7 @@ export const CommandMenu = React.memo(function CommandMenu({
       </div>
 
       {/* Footer: keyboard hints only mean anything where a keyboard sits. */}
-      <div className="hidden md:flex items-center justify-between px-4 py-2 border-t text-[10px] text-muted-foreground/30">
+      <div className="hidden md:flex items-center justify-between px-4 py-2 text-[10px] text-muted-foreground/60">
         <span>↑↓</span>
         <span>↵ {mode === "notes" ? "open" : "run"}</span>
         <span>esc</span>
@@ -555,7 +553,7 @@ export const CommandMenu = React.memo(function CommandMenu({
   return (
     <div className="fixed inset-0 z-[999] flex items-start justify-center pt-[15vh]">
       <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div className="relative w-full max-w-lg mx-4 bg-popover text-popover-foreground rounded-lg border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg mx-4 overflow-hidden rounded-2xl bg-popover/95 text-popover-foreground [box-shadow:0_24px_70px_-20px_rgba(0,0,0,0.35)] backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
         {body}
       </div>
     </div>
