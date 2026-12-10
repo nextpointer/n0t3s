@@ -206,7 +206,7 @@ export default function Page() {
 
   return (
     <div
-      className={`relative w-full h-dvh flex flex-col p-4 gap-4 ${!zen ? "xl:w-5xl md:border-l-1 md:border-dashed" : "xl:w-[72rem]"}`}
+      className={`page-enter relative w-full h-dvh flex flex-col p-4 gap-4 ${!zen ? "xl:w-5xl md:border-l-1 md:border-dashed" : "xl:w-[72rem]"}`}
     >
       {/* Note header with actions */}
       {!zen && <NoteHeader temp={!!loadedNote?.expiresAt} />}

@@ -184,7 +184,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
+      <div className="page-enter flex h-[100dvh] w-full flex-col overflow-hidden">
         <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
           {/* Side dotted rails: their own layer so they can fade in with the
               chrome instead of being painted instantly. */}
@@ -344,7 +344,7 @@ export default function Home() {
               "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
             )}
           >
-            {loading && !showLoadingUi ? null : (
+            {loading && !(showLoadingUi && hasNotesHint) ? null : (
               <NotesList
                 notes={notes}
                 orderBy={orderBy}

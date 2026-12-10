@@ -355,6 +355,12 @@ export const TableOfContents = memo(function TableOfContents() {
   const zen = useAtomValue(zenMode);
   // Shared with the bottom-bar button so it can show an active state.
   const [tocOpen, setTocOpen] = useAtom(tocOpenAtom);
+
+  // The rail is on by default on wide screens, but on a phone the sheet is an
+  // overlay: it must never open by itself when a note opens.
+  useEffect(() => {
+    setTocOpen(!compact);
+  }, [compact, setTocOpen]);
   const [curveExtent, setCurveExtent] = useState<{ top: number; height: number } | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const [railInset, setRailInset] = useState(12);

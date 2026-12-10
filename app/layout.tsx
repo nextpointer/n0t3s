@@ -91,7 +91,10 @@ const APP_JSON_LD = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#71717b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121214" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

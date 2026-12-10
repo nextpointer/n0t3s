@@ -81,7 +81,7 @@ const NotesFilters = React.memo(function NotesFilters({
       {/* One circle glides to the chosen option - transform only, no layout. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute bottom-1 left-1 top-1 w-7 rounded-full bg-background transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-foreground/[0.12]"
+        className="pointer-events-none absolute bottom-1 left-1 top-1 w-7 rounded-full bg-background transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none dark:bg-foreground/[0.12]"
         style={{ transform: `translateX(calc(${viewIndex} * (100% + 0.125rem)))` }}
       />
       {VIEW_OPTIONS.map((opt) => (
@@ -93,7 +93,7 @@ const NotesFilters = React.memo(function NotesFilters({
           aria-pressed={view === opt.id}
           title={opt.label}
           className={cn(
-            "relative z-10 flex h-full w-7 items-center justify-center rounded-full transition-colors",
+            "relative z-10 flex h-full w-7 items-center justify-center rounded-full",
             view === opt.id ? "text-foreground" : "text-muted-foreground/60 hover:text-foreground",
           )}
         >

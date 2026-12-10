@@ -247,10 +247,23 @@
     /* App chrome feels native; keep note content selectable. */
     button,
     [role="button"],
+    [role="link"],
+    a,
     nav,
     header {
         -webkit-touch-callout: none;
         user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* iOS zooms the page into any field under 16px and never zooms back out -
+       the "keyboard broke my layout" bug. Size the fields, not the viewport. */
+    @media (pointer: coarse) {
+        input,
+        textarea,
+        select {
+            font-size: 16px;
+        }
     }
     input,
     textarea,
@@ -737,5 +750,25 @@ html[data-landing-intro] .landing-chrome {
 @media (min-width: 640px) {
   html {
     font-size: 110%;
+  }
+}
+
+/*
+ * Route fade: a short opacity-only entrance for page shells. Cheaper and
+ * calmer than a full view transition (which freezes the old page while the
+ * new route renders), and it never blocks the navigation.
+ */
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-enter {
+  animation: page-enter 140ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation-duration: 1ms;
   }
 }
