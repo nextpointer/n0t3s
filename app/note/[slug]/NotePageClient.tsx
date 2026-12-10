@@ -24,7 +24,7 @@ import {
 } from "@/store/noteAtom";
 import { getNote, getNotes } from "@/lib/storage";
 import { getCachedNote, peekCachedNote } from "@/lib/note-cache";
-import { getNoteTags } from "@/lib/tag-syntax";
+import { getNoteTags } from "@/lib/tag-parse";
 import { useNoteOperations } from "@/hooks/useNoteOperations";
 import { Note } from "@/lib/types";
 import { ExportDialog } from "@/components/dialogs/ExportDialog";

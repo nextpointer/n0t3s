@@ -9,7 +9,7 @@ import React, {
   useRef,
 } from "react";
 import { Note } from "@/lib/types";
-import { getNoteTags } from "@/lib/tag-syntax";
+import { getNoteTags } from "@/lib/tag-parse";
 import { fuzzyScore } from "@/lib/fuzzy";
 import { useIsPhone } from "@/hooks/use-is-phone";
 import {

@@ -9,7 +9,7 @@ import {
   autoSaveAtom,
 } from "@/store/noteAtom";
 import { updateNote } from "@/lib/storage";
-import { extractTags } from "@/lib/tag-syntax";
+import { extractTags } from "@/lib/tag-parse";
 import toast from "react-hot-toast";
 
 export function useNoteOperations() {

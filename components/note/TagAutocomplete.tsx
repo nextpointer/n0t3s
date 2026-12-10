@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
 import { allTagsAtom, type ViewMode } from "@/store/noteAtom";
-import { getTagTriggerAt } from "@/lib/tag-syntax";
+import { getTagTriggerAt } from "@/lib/tag-parse";
 import type { ToolbarEditor } from "./EditorToolbar";
 
 const MAX_ITEMS = 8;

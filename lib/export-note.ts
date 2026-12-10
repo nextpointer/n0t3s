@@ -1,17 +1,18 @@
 "use client";
 
-import { toBlob, toPng } from "html-to-image";
-import { jsPDF } from "jspdf";
+// Type-only: erased at build time, so the PDF/image engines stay out of the
+// initial bundle and load on demand (see the dynamic imports below).
+import type { jsPDF as JsPdfType } from "jspdf";
 import { marked } from "marked";
 import { normalizeLang } from "@/lib/shiki-langs";
 import { shikiPool } from "@/lib/shiki-worker-pool";
 
-type ImageRenderOptions = NonNullable<Parameters<typeof toBlob>[1]>;
+type ImageRenderOptions = NonNullable<Parameters<(typeof import("html-to-image"))["toBlob"]>[1]>;
 type ShareNavigator = Navigator & {
   share?: (data?: ShareData) => Promise<void>;
   canShare?: (data?: ShareData) => boolean;
 };
-type PdfWithSetPage = jsPDF & { setPage?: (pageNumber: number) => jsPDF };
+type PdfWithSetPage = JsPdfType & { setPage?: (pageNumber: number) => JsPdfType };
 
 marked.setOptions({
   gfm: true,
@@ -422,10 +423,12 @@ export async function exportAsImageBlob(title: string, content: string, mode: Th
     };
 
     try {
+      const { toBlob } = await import("html-to-image");
       const blob = await toBlob(article, opts);
       if (blob && blob.size > 0) return blob;
     } catch {}
 
+    const { toPng } = await import("html-to-image");
     const dataUrl = await toPng(article, opts);
     if (!dataUrl || dataUrl === "data:,") throw new Error("Failed to render image");
     const res = await fetch(dataUrl);
@@ -518,6 +521,7 @@ export async function exportAsPdfBlob(title: string, content: string, mode: Them
       height,
       style: { margin: "0", transform: "none" },
     };
+    const { toPng } = await import("html-to-image");
     const dataUrl = await toPng(article, opts);
     if (!dataUrl || dataUrl === "data:,") throw new Error("Failed to render PDF");
 
@@ -528,6 +532,7 @@ export async function exportAsPdfBlob(title: string, content: string, mode: Them
       i.src = dataUrl;
     });
 
+    const { jsPDF } = await import("jspdf");
     const pdf = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();

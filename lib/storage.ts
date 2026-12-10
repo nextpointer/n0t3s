@@ -1,6 +1,6 @@
 import { Note } from "./types";
 import { dbGetAll, dbPut, dbDelete, dbGet } from "./db";
-import { extractTags, legacyTagToToken } from "./tag-syntax";
+import { extractTags, legacyTagToToken } from "./tag-parse";
 import { getCachedNote, invalidateNoteCache, prefetchNote, primeNoteCache } from "./note-cache";
 
 // All functions are now async — non-blocking main thread

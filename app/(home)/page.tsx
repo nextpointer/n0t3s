@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { allTagsAtom, storageReadyAtom, notesViewAtom, persistNotesView } from "@/store/noteAtom";
 import { getNotes, createNote, deleteNote, HAS_NOTES_HINT_KEY } from "@/lib/storage";
-import { getNoteTags } from "@/lib/tag-syntax";
+import { getNoteTags } from "@/lib/tag-parse";
 import { Note } from "@/lib/types";
 import { ModeToggle } from "@/components/Theme-Mode";
 import Link from "next/link";

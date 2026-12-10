@@ -15,7 +15,7 @@ import type { NoteCardView } from "./NoteCard";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
 import { createNote } from "@/lib/storage";
-import { getNoteTags } from "@/lib/tag-syntax";
+import { getNoteTags } from "@/lib/tag-parse";
 import { transitionPush } from "@/lib/view-transition";
 import { SolarIcon } from "@/lib/icons";
 import { motion } from "motion/react";
