@@ -385,8 +385,9 @@ export const TableOfContents = memo(function TableOfContents() {
 
   const onJump = useCallback((item: TocItem) => {
     jumpTo(item);
-    setTocOpen(false);
-  }, [setTocOpen]);
+    // Only the phone sheet closes on pick; the wide rail stays put.
+    if (compact) setTocOpen(false);
+  }, [compact, setTocOpen]);
 
   // The note column's right border now lives here so the TOC can replace it
   // with the curve: dotted above, curve, dotted below. `top` is the aside's

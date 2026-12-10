@@ -75,15 +75,8 @@ const NotesFilters = React.memo(function NotesFilters({
     );
 
 
-  const viewIndex = Math.max(0, VIEW_OPTIONS.findIndex((o) => o.id === view));
   const viewGroup = (
-    <div className="relative flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-foreground/[0.05] p-1 dark:bg-foreground/[0.07]" role="group" aria-label="View mode">
-      {/* One circle glides to the chosen option - transform only, no layout. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-1 left-1 top-1 w-7 rounded-full bg-background transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none dark:bg-foreground/[0.12]"
-        style={{ transform: `translateX(calc(${viewIndex} * (100% + 0.125rem)))` }}
-      />
+    <div className="flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-foreground/[0.05] p-1 dark:bg-foreground/[0.07]" role="group" aria-label="View mode">
       {VIEW_OPTIONS.map((opt) => (
         <button
           key={opt.id}
@@ -93,8 +86,10 @@ const NotesFilters = React.memo(function NotesFilters({
           aria-pressed={view === opt.id}
           title={opt.label}
           className={cn(
-            "relative z-10 flex h-full w-7 items-center justify-center rounded-full",
-            view === opt.id ? "text-foreground" : "text-muted-foreground/60 hover:text-foreground",
+            "flex h-full w-7 items-center justify-center rounded-full transition-colors sm:w-8",
+            view === opt.id
+              ? "bg-background text-foreground dark:bg-foreground/[0.12]"
+              : "text-muted-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground",
           )}
         >
           <ViewIcon view={opt.id} className="size-[15px] sm:size-4" />
@@ -102,6 +97,7 @@ const NotesFilters = React.memo(function NotesFilters({
       ))}
     </div>
   );
+
 
   return (
     <>

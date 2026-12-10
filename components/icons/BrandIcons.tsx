@@ -1,62 +1,72 @@
 "use client";
 
-import { useId } from "react";
-
 /**
- * Wrapper for the hand-drawn SVGs below: their gradients, filters and masks are
- * referenced by id, so every instance gets a unique id prefix (two copies of
- * the same icon on one page would otherwise collide).
+ * App icons drawn with `currentColor`, so they follow the surrounding text
+ * colour exactly like the rest of the icon set. `size` matches the solar
+ * glyphs' box (15-16px in the chrome).
  */
-function BrandIcon({
-  raw,
-  idPrefix,
-  size = 16,
-  className,
-}: {
-  raw: string;
-  idPrefix: string;
-  size?: number;
-  className?: string;
-}) {
-  const uid = `k${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const html = raw
-    .replaceAll(idPrefix, uid)
-    .replace('width="96"', `width="${size}"`)
-    .replace('height="96"', `height="${size}"`);
+
+export function CopyIcon({ size = 16, className }: { size?: number; className?: string }) {
   return (
-    <span
-      aria-hidden="true"
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
       className={className}
-      style={{ display: "inline-flex", width: size, height: size, flexShrink: 0 }}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+      aria-hidden="true"
+    >
+      <path d="M0 0h24v24H0z" fill="none" />
+      <g fill="none">
+        <path
+          fill="currentColor"
+          d="M22.24 7.92c0-2.83 0-4.24-.88-5.12s-2.3-.88-5.12-.88H10.8a3 3 0 0 0-2.88 2.92v.52a3 3 0 0 0 2.89 2.85h1.04c.78 0 1.16 0 1.5.08a3 3 0 0 1 2.14 1.88c.12.32.17.7.27 1.48l.24 1.89l.03.2a3 3 0 0 0 2.87 2.52h.42a3 3 0 0 0 2.9-2.9V7.92"
+          opacity=".2"
+        />
+        <path
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          d="M8.76 7.93h.35c3.3 0 4.95 0 5.97 1.02c1.03 1.03 1.03 2.68 1.03 5.98v.34c0 3.3 0 4.95-1.03 5.97c-1.02 1.03-2.67 1.03-5.97 1.03h-.35c-3.3 0-4.95 0-5.97-1.03c-1.03-1.02-1.03-2.67-1.03-5.97v-.34c0-3.3 0-4.95 1.03-5.98c1.02-1.02 2.67-1.02 5.97-1.02"
+        />
+        <path
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          d="M7.9 7.59c0-2.2 0-3.3.47-4.13q.47-.79 1.26-1.25c.81-.48 1.92-.48 4.12-.48h1.49c3.3 0 4.95 0 5.97 1.03c1.03 1.02 1.03 2.67 1.03 5.97v1.45c0 2.24 0 3.36-.5 4.18q-.46.76-1.21 1.22c-.83.5-1.95.5-4.19.5"
+        />
+      </g>
+    </svg>
   );
 }
 
-const COPY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 -5.5 36 36" width="96" height="96" fill="none"><defs><linearGradient id="loS-xcopycolor2E3036" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C7D81"></stop><stop offset="1" stop-color="#636469"></stop></linearGradient><linearGradient id="upS-xcopycolor2E3036" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C1C2C4"></stop><stop offset="1" stop-color="#9B9C9F"></stop></linearGradient><linearGradient id="up-xcopycolor2E3036-923" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C1C2C4"></stop><stop offset="0.923" stop-color="#A1A2A4"></stop><stop offset="0.923" stop-color="#707175"></stop><stop offset="1" stop-color="#818286"></stop></linearGradient><filter id="sh-xcopycolor2E3036" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"></feColorMatrix><feOffset dy="2"></feOffset><feGaussianBlur stdDeviation="2"></feGaussianBlur><feComposite in2="hardAlpha" operator="out"></feComposite><feColorMatrix type="matrix" values="0 0 0 0 0.4431 0 0 0 0 0.451 0 0 0 0 0.4667 0 0 0 0.21 0"></feColorMatrix><feBlend in2="BackgroundImageFix" mode="normal" result="shadow"></feBlend><feBlend in="SourceGraphic" in2="shadow" mode="normal"></feBlend></filter><filter id="hi-xcopycolor2E3036" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix><feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur><feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix><feBlend in2="SourceGraphic" mode="overlay"></feBlend></filter><mask id="ol-xcopycolor2E3036-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="#000"></path></mask><mask id="ol-xcopycolor2E3036-1" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="#000"></path></mask></defs><g transform="translate(5.2 2.2)"><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="none" stroke-width="1" data-under="0" stroke="url(#loS-xcopycolor2E3036)"></path><g filter="url(#sh-xcopycolor2E3036)"><g filter="url(#hi-xcopycolor2E3036)"><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="url(#loS-xcopycolor2E3036)" data-over="0"></path></g></g><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" mask="url(#ol-xcopycolor2E3036-0)" fill="none" stroke-width="2" stroke="#2E3036"></path></g><g transform="translate(12.2 7.2)"><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="none" stroke-width="1" data-under="1" stroke="url(#up-xcopycolor2E3036-923)"></path><g filter="url(#sh-xcopycolor2E3036)"><g filter="url(#hi-xcopycolor2E3036)"><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" fill="url(#up-xcopycolor2E3036-923)" data-over="1"></path></g></g><path d="M0 2.2Q0 0 2.2 0L11.4 0Q13.6 0 13.6 2.2L13.6 13.4Q13.6 15.6 11.4 15.6L2.2 15.6Q0 15.6 0 13.4Z" mask="url(#ol-xcopycolor2E3036-1)" fill="none" stroke-width="2" stroke="#2E3036"></path><path d="M2.6 4.2H11M2.6 7.2H8.2" stroke-opacity=".55" fill="none" stroke-width="1.6" stroke-linecap="round" stroke="#222327"></path></g></svg>`;
-
-const FILTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 -5.5 36 36" width="96" height="96" fill="none"><defs><linearGradient id="loS-xfiltercolor2E3036" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C7D81"></stop><stop offset="1" stop-color="#636469"></stop></linearGradient><linearGradient id="upS-xfiltercolor2E3036" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C1C2C4"></stop><stop offset="1" stop-color="#9B9C9F"></stop></linearGradient><filter id="sh-xfiltercolor2E3036" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"></feColorMatrix><feOffset dy="2"></feOffset><feGaussianBlur stdDeviation="2"></feGaussianBlur><feComposite in2="hardAlpha" operator="out"></feComposite><feColorMatrix type="matrix" values="0 0 0 0 0.4431 0 0 0 0 0.451 0 0 0 0 0.4667 0 0 0 0.21 0"></feColorMatrix><feBlend in2="BackgroundImageFix" mode="normal" result="shadow"></feBlend><feBlend in="SourceGraphic" in2="shadow" mode="normal"></feBlend></filter><filter id="hi-xfiltercolor2E3036" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix><feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur><feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix><feBlend in2="SourceGraphic" mode="overlay"></feBlend></filter><mask id="ol-xfiltercolor2E3036-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path d="M6.156 3.883Q5.2 2.6 6.8 2.6L24.2 2.6Q25.8 2.6 24.844 3.883L18.678 12.158Q18.2 12.8 17.4 12.8L13.6 12.8Q12.8 12.8 12.322 12.158Z" fill="#000"></path></mask><mask id="ol-xfiltercolor2E3036-1" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path d="M12.8 12.4Q12.8 12 13.2 12L17.8 12Q18.2 12 18.2 12.4L18.2 20.4Q18.2 21.4 17.299 21.834L13.701 23.566Q12.8 24 12.8 23Z" fill="#000"></path></mask></defs><path d="M6.156 3.883Q5.2 2.6 6.8 2.6L24.2 2.6Q25.8 2.6 24.844 3.883L18.678 12.158Q18.2 12.8 17.4 12.8L13.6 12.8Q12.8 12.8 12.322 12.158Z" fill="none" stroke-width="1" data-under="0" stroke="url(#loS-xfiltercolor2E3036)"></path><g filter="url(#sh-xfiltercolor2E3036)"><g filter="url(#hi-xfiltercolor2E3036)"><path d="M6.156 3.883Q5.2 2.6 6.8 2.6L24.2 2.6Q25.8 2.6 24.844 3.883L18.678 12.158Q18.2 12.8 17.4 12.8L13.6 12.8Q12.8 12.8 12.322 12.158Z" fill="url(#loS-xfiltercolor2E3036)" data-over="0"></path></g></g><path d="M6.156 3.883Q5.2 2.6 6.8 2.6L24.2 2.6Q25.8 2.6 24.844 3.883L18.678 12.158Q18.2 12.8 17.4 12.8L13.6 12.8Q12.8 12.8 12.322 12.158Z" mask="url(#ol-xfiltercolor2E3036-0)" fill="none" stroke-width="2" stroke="#2E3036"></path><path d="M12.8 12.4Q12.8 12 13.2 12L17.8 12Q18.2 12 18.2 12.4L18.2 20.4Q18.2 21.4 17.299 21.834L13.701 23.566Q12.8 24 12.8 23Z" fill="none" stroke-width="1" data-under="1" stroke="url(#upS-xfiltercolor2E3036)"></path><g filter="url(#sh-xfiltercolor2E3036)"><g filter="url(#hi-xfiltercolor2E3036)"><path d="M12.8 12.4Q12.8 12 13.2 12L17.8 12Q18.2 12 18.2 12.4L18.2 20.4Q18.2 21.4 17.299 21.834L13.701 23.566Q12.8 24 12.8 23Z" fill="url(#upS-xfiltercolor2E3036)" data-over="1"></path></g></g><path d="M12.8 12.4Q12.8 12 13.2 12L17.8 12Q18.2 12 18.2 12.4L18.2 20.4Q18.2 21.4 17.299 21.834L13.701 23.566Q12.8 24 12.8 23Z" mask="url(#ol-xfiltercolor2E3036-1)" fill="none" stroke-width="2" stroke="#2E3036"></path><path d="M10.9 5.8H20.1M13.2 8.8H17.8" fill="none" stroke-width="1.6" stroke-linecap="round" stroke="#FFFFFF"></path></svg>`;
-
-// The artwork ships with fixed greys; map them onto currentColor (keeping the
-// same tonal steps) so it matches every other icon in both themes.
-const COPY_TONES: [string, string][] = [
-  ['stop-color="#7C7D81"', 'stop-color="currentColor" stop-opacity=".75"'],
-  ['stop-color="#636469"', 'stop-color="currentColor" stop-opacity=".55"'],
-  ['stop-color="#C1C2C4"', 'stop-color="currentColor" stop-opacity=".95"'],
-  ['stop-color="#9B9C9F"', 'stop-color="currentColor" stop-opacity=".7"'],
-  ['stop-color="#A1A2A4"', 'stop-color="currentColor" stop-opacity=".85"'],
-  ['stop-color="#707175"', 'stop-color="currentColor" stop-opacity=".55"'],
-  ['stop-color="#818286"', 'stop-color="currentColor" stop-opacity=".65"'],
-  ['stroke="#2E3036"', 'stroke="currentColor"'],
-  ['stroke="#222327"', 'stroke="currentColor"'],
-  ['stroke="#FFFFFF"', 'stroke="currentColor"'],
-];
-const COPY_RECOLOURED = COPY_TONES.reduce((svg, [from, to]) => svg.replaceAll(from, to), COPY_SVG);
-
-export function CopyIcon({ size = 16, className }: { size?: number; className?: string }) {
-  return <BrandIcon raw={COPY_RECOLOURED} idPrefix="xcopycolor2E3036" size={size} className={className} />;
-}
-
 export function FilterIcon({ size = 16, className }: { size?: number; className?: string }) {
-  return <BrandIcon raw={FILTER_SVG} idPrefix="xfiltercolor2E3036" size={size} className={className} />;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M0 0h24v24H0z" fill="none" />
+      <g fill="none">
+        <path
+          fill="currentColor"
+          d="M6.62 11.22L2.87 7.46l-.18-.18a3 3 0 0 1-.8-1.9v-.26c0-.3 0-.44.02-.57a3 3 0 0 1 2.74-2.74h14.77a3 3 0 0 1 2.75 2.74v.82a3 3 0 0 1-.97 2.1l-3.75 3.75c-.87.87-1.3 1.3-1.53 1.85s-.23 1.16-.23 2.4v.67c0 .93 0 1.4-.13 1.82a3 3 0 0 1-.35.76c-.24.37-.6.67-1.3 1.27c-1.91 1.6-2.86 2.4-3.67 2.35a2 2 0 0 1-1.3-.6c-.56-.58-.56-1.83-.56-4.32v-1.96c0-1.23 0-1.84-.23-2.39s-.66-.98-1.53-1.85"
+          opacity=".2"
+        />
+        <path
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          d="m2.87 7.46l3.75 3.76c.87.87 1.3 1.3 1.53 1.85s.23 1.16.23 2.4v1.95c0 2.5 0 3.74.56 4.32a2 2 0 0 0 1.3.6c.8.06 1.76-.74 3.66-2.35c.71-.6 1.07-.9 1.31-1.27a3 3 0 0 0 .35-.76c.13-.43.13-.9.13-1.82v-.68c0-1.23 0-1.84.23-2.39s.66-.98 1.53-1.85l3.75-3.76l.18-.18a3 3 0 0 0 .8-1.9v-.26l-.01-.57a3 3 0 0 0-2.75-2.74H4.65A3 3 0 0 0 1.9 4.55l-.01.57v.25a3 3 0 0 0 .97 2.1"
+        />
+      </g>
+    </svg>
+  );
 }

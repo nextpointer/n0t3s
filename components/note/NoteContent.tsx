@@ -410,13 +410,7 @@ export const NoteContent = memo(
     const previewColorsRef = useRef(previewColorsOn);
     previewColorsRef.current = previewColorsOn;
     const fontSizeRef = useRef(fontSize);
-    // iOS zooms into any field under 16px and never zooms back - clamp on
-    // touch devices. OverType's own `mobile` option is defeated by its inline
-    // style, so the size it actually renders has to change.
-    fontSizeRef.current =
-      typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches
-        ? Math.max(16, fontSize)
-        : fontSize;
+    fontSizeRef.current = fontSize;
     const fontFamilyRef = useRef(fontFamily);
     fontFamilyRef.current = fontFamily;
     const spellCheckRef = useRef(spellCheck);
@@ -854,7 +848,7 @@ export const NoteContent = memo(
 
         instance.reinit({
           fontSize: `${size}px`,
-          mobile: { fontSize: `${Math.max(16, size - 3)}px`, lineHeight: 1.5 },
+          mobile: { fontSize: `${Math.max(12, size - 3)}px`, lineHeight: 1.5 },
           fontFamily: fontCfg.fontFamily,
           proportional: fontCfg.proportional,
         });
@@ -1144,7 +1138,7 @@ export const NoteContent = memo(
           autofocus: false,
           fontSize: `${fontSizeRef.current}px`,
           lineHeight: 1.7,
-          mobile: { fontSize: `${Math.max(16, fontSizeRef.current - 3)}px`, lineHeight: 1.5 },
+          mobile: { fontSize: `${Math.max(12, fontSizeRef.current - 3)}px`, lineHeight: 1.5 },
           fontFamily: fontCfg.fontFamily,
           proportional: fontCfg.proportional,
           theme: { name: "minimal-hierarchy", colors, previewColors },
