@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ReadOnlyEditor } from "@/components/ReadOnlyEditor";
 import { SheetLite } from "@/components/ui/sheet-lite";
 import { SolarIcon } from "@/lib/icons";
@@ -225,6 +225,15 @@ function HelpTableOfContents({ content, mode }: { content: string; mode: "normal
   const [extent, setExtent] = useState<{ top: number; height: number } | null>(null);
   const [open, setOpen] = useState(false);
   const compact = useCompactToc();
+  const asideRef = useRef<HTMLElement>(null);
+  const [railInset, setRailInset] = useState(12);
+  // Start the dotted segments exactly where the curve begins.
+  useLayoutEffect(() => {
+    const el = asideRef.current;
+    if (!el) return;
+    const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+    setRailInset(el.offsetTop + pad);
+  }, [extent, compact]);
 
   useEffect(() => {
     const textarea = document.getElementById("help-docs")?.querySelector<HTMLTextAreaElement>("textarea");
@@ -276,12 +285,13 @@ function HelpTableOfContents({ content, mode }: { content: string; mode: "normal
   return (
     <>
       <TocRail
-        top={compact || !extent ? null : Math.max(0, 12 + extent.top - 3)}
-        bottom={compact || !extent ? null : 12 + extent.top + extent.height + 3}
+        top={compact || !extent ? null : Math.max(0, railInset + extent.top - 3)}
+        bottom={compact || !extent ? null : railInset + extent.top + extent.height + 3}
       />
       <aside
+        ref={asideRef}
         aria-label="Table of contents"
-        className="absolute inset-y-0 left-full z-20 -ml-px hidden w-56 py-3 min-[1480px]:block"
+        className="absolute bottom-0 left-full top-10 z-20 -ml-px hidden w-56 py-3 min-[1480px]:block"
       >
         <TocList items={items} active={active} onJump={jump} className="max-h-full" coverRail onCurveExtent={setExtent} />
       </aside>

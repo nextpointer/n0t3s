@@ -138,7 +138,7 @@ export const ReadOnlyEditor = memo(
             .catch((error) => console.warn("Shiki highlighting failed:", error))
             .finally(() => pendingHighlights.delete(cacheKey));
         }
-        return code;
+        return "";
       };
 
       editorRef.current.setCodeHighlighter(syncShikiHighlighter);
