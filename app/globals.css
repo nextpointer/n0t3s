@@ -687,9 +687,13 @@
 
 /* Subtle view transition to reduce navigation flicker; kept short to avoid "buttery" feel. */
 @supports (view-transition-name: root) {
+  /* The group owns the duration: styling only the old/new layers leaves the
+     default ~250ms running on the group. Keep the cross-fade short so a route
+     swap feels instant. */
+  ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 120ms;
+    animation-duration: 90ms;
     animation-timing-function: ease-out;
   }
 }
