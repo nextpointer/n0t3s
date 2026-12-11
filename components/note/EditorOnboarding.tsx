@@ -586,7 +586,6 @@ function computeOnboardingLayout(): OnboardingLayout {
     const defaultText = "Format text, lists\n& headings here";
     const compactToolbarText = "Format, lists\n& headings";
     const tightToolbarText = "Format &\nheadings";
-    const tbMidX = (toolbarRect.left + toolbarRect.right) / 2;
     const tbMidY = (toolbarRect.top + toolbarRect.bottom) / 2;
 
     const rightBoundary = tocRailRect ? tocRailRect.left - 10 : vw - VIEWPORT_PAD;
