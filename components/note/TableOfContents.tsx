@@ -333,7 +333,7 @@ export const TocList = memo(function TocList({
  */
 export const TocRail = memo(function TocRail({ top, bottom }: { top: number | null; bottom: number | null }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-px md:block">
+    <div data-onboarding="toc-rail" aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-px md:block">
       {top !== null && bottom !== null && bottom > top ? (
         <>
           <div className="absolute inset-x-0 top-0 border-l border-dashed border-border" style={{ height: top }} />

@@ -415,7 +415,7 @@ function tryPlaceHint(
       if (arrow.points.some((p) => pointInRect(p, labelRect, 7))) continue;
       if (
         arrow.points.some((p) =>
-          otherTextObstacles.some((r) => pointInRect(p, r, 5)),
+          otherTextObstacles.some((r) => (r.bottom - r.top) > 8 && pointInRect(p, r, 5)),
         )
       ) {
         continue;
@@ -468,11 +468,13 @@ function computeOnboardingLayout(): OnboardingLayout {
   const bottomActionsEl = document.querySelector('[data-onboarding="bottom-actions"]');
   const statsEl = document.querySelector(".note-stats");
   const tocAsideEl = document.querySelector("aside");
+  const tocRailEl = document.querySelector('[data-onboarding="toc-rail"]');
 
   const topRectDom = topActionsEl?.getBoundingClientRect();
   const editorRectDom = editorEl?.getBoundingClientRect();
   const statsRectDom = statsEl?.getBoundingClientRect();
   const tocRectDom = tocAsideEl?.getBoundingClientRect();
+  const tocRailRectDom = tocRailEl?.getBoundingClientRect();
   const backGroupDom = topActionsEl?.parentElement?.firstElementChild?.getBoundingClientRect();
 
   const topRect = isRectVisible(topRectDom) ? toRect(topRectDom) : null;
@@ -481,6 +483,7 @@ function computeOnboardingLayout(): OnboardingLayout {
   const bottomBounds = measureVisibleButtons(bottomActionsEl);
   const statsRect = isRectVisible(statsRectDom) ? toRect(statsRectDom) : null;
   const tocRect = isRectVisible(tocRectDom) ? toRect(tocRectDom) : null;
+  const tocRailRect = isRectVisible(tocRailRectDom) ? toRect(tocRailRectDom) : null;
   const backGroupRect = isRectVisible(backGroupDom) ? toRect(backGroupDom) : null;
 
   const scrollerRectDom = editorEl?.parentElement?.getBoundingClientRect();
@@ -501,6 +504,7 @@ function computeOnboardingLayout(): OnboardingLayout {
   if (bottomBounds) uiObstacles.push(bottomBounds);
   if (statsRect) uiObstacles.push(statsRect);
   if (tocRect) uiObstacles.push(tocRect);
+  if (tocRailRect) uiObstacles.push(tocRailRect);
 
   const hints: HintItem[] = [];
 
@@ -580,76 +584,65 @@ function computeOnboardingLayout(): OnboardingLayout {
   // 2. Formatting toolbar (points directly to the visible button row).
   if (toolbarRect && toolbarRect.bottom < vh - 140) {
     const defaultText = "Format text, lists\n& headings here";
-    const labelW = 136;
     const compactToolbarText = "Format, lists\n& headings";
-    const compactLabelW = 92;
+    const tightToolbarText = "Format &\nheadings";
     const tbMidX = (toolbarRect.left + toolbarRect.right) / 2;
     const tbMidY = (toolbarRect.top + toolbarRect.bottom) / 2;
 
-    const candidates: HintCandidate[] = [
-      // Right of button row (wide screens)
-      {
-        labelLeft: toolbarRect.right + 52,
-        labelTop: toolbarRect.top - 1,
+    const rightBoundary = tocRailRect ? tocRailRect.left - 10 : vw - VIEWPORT_PAD;
+    const makeRightCandidate = (text: string, labelW: number, gap: number, topOffset = -1): HintCandidate | null => {
+      const labelLeft = toolbarRect.right + gap;
+      if (labelLeft + labelW > rightBoundary) return null;
+      return {
+        text,
+        labelLeft,
+        labelTop: toolbarRect.top + topOffset,
         labelWidth: labelW,
-        align: "left",
-        tilt: 1.2,
-        from: { x: toolbarRect.right + 42, y: tbMidY + 1 },
-        to: { x: toolbarRect.right + 8, y: tbMidY },
-        bendOrder: [-1, 1],
-      },
-      // Left of button row (if TOC rail sits on the right)
-      {
-        labelLeft: toolbarRect.left - labelW - 52,
-        labelTop: toolbarRect.top - 1,
-        labelWidth: labelW,
-        align: "right",
-        tilt: -1.2,
-        from: { x: toolbarRect.left - 42, y: tbMidY + 1 },
-        to: { x: toolbarRect.left - 8, y: tbMidY },
-        bendOrder: [1, -1],
-      },
-      // Compact label beside button row (1024px laptops)
-      {
-        text: compactToolbarText,
-        labelLeft: toolbarRect.right + 32,
-        labelTop: toolbarRect.top - 1,
-        labelWidth: compactLabelW,
-        align: "left",
+        align: "left" as const,
         tilt: 1.1,
-        from: { x: toolbarRect.right + 24, y: tbMidY + 1 },
+        from: { x: toolbarRect.right + Math.max(10, gap - 8), y: tbMidY },
         to: { x: toolbarRect.right + 6, y: tbMidY },
-        bendOrder: [-1, 1],
+        bendOrder: [-1, 1] as const,
+        curvature: 0.24,
+      };
+    };
+
+    const upX = clamp(toolbarRect.right - 28, toolbarRect.left + 28, toolbarRect.right - 12);
+    const belowLeft = clamp(upX - 10, toolbarRect.left + 8, rightBoundary - 84);
+    const belowCompactLeft = clamp(upX - 8, toolbarRect.left + 8, rightBoundary - 72);
+
+    const candidates = [
+      // Below toolbar by default (right-biased), never cross the right dotted rail.
+      {
+        text: tightToolbarText,
+        labelLeft: belowLeft,
+        labelTop: toolbarRect.bottom + 34,
+        labelWidth: 84,
+        align: "left" as const,
+        tilt: -0.8,
+        from: { x: upX + 4, y: toolbarRect.bottom + 26 },
+        to: { x: upX, y: toolbarRect.bottom + 5 },
+        bendOrder: [1, -1] as const,
+        curvature: 0.2,
       },
       {
-        text: compactToolbarText,
-        labelLeft: toolbarRect.left - compactLabelW - 32,
-        labelTop: toolbarRect.top - 1,
-        labelWidth: compactLabelW,
-        align: "right",
-        tilt: -1.1,
-        from: { x: toolbarRect.left - 24, y: tbMidY + 1 },
-        to: { x: toolbarRect.left - 6, y: tbMidY },
-        bendOrder: [1, -1],
+        text: tightToolbarText,
+        labelLeft: belowCompactLeft,
+        labelTop: toolbarRect.bottom + 30,
+        labelWidth: 72,
+        align: "left" as const,
+        tilt: -0.7,
+        from: { x: upX + 2, y: toolbarRect.bottom + 22 },
+        to: { x: upX - 2, y: toolbarRect.bottom + 5 },
+        bendOrder: [1, -1] as const,
+        curvature: 0.18,
       },
-      // Below center of button row (tablets/narrow desktop — only when clear of editor text)
-      {
-        labelLeft: clamp(tbMidX - labelW * 0.5, VIEWPORT_PAD, vw - labelW - VIEWPORT_PAD),
-        labelTop: toolbarRect.bottom + 42,
-        labelWidth: labelW,
-        align: "left",
-        tilt: 1.2,
-        from: {
-          x: clamp(tbMidX - labelW * 0.5, VIEWPORT_PAD, vw - labelW - VIEWPORT_PAD) + labelW * 0.5,
-          y: toolbarRect.bottom + 32,
-        },
-        to: {
-          x: tbMidX,
-          y: toolbarRect.bottom + 6,
-        },
-        bendOrder: [1, -1],
-      },
-    ];
+      // Fallback to right side when below is blocked by content.
+      makeRightCandidate(defaultText, 136, 52),
+      makeRightCandidate(compactToolbarText, 92, 32),
+      makeRightCandidate(tightToolbarText, 84, 20, 0),
+      makeRightCandidate(tightToolbarText, 72, 14, 0),
+    ].filter((c): c is HintCandidate => c !== null && c.labelLeft + c.labelWidth <= rightBoundary);
 
     const placed = tryPlaceHint(
       "toolbar",
