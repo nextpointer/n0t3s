@@ -69,7 +69,7 @@ export const NoteHeader = memo(function NoteHeader({ temp }: { temp?: boolean })
           </span>
         ) : null}
       </div>
-      <div className="flex items-center gap-1">
+      <div data-onboarding="top-actions" className="flex items-center gap-1">
         <HistoryControls />
         <button
           type="button"

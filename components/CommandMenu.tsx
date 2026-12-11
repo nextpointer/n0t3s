@@ -97,6 +97,7 @@ const COMMANDS: Item[] = [
   { id: "delete", label: "Delete note", shortcut: "", kind: "action", scope: "note", keywords: "remove trash" },
   { id: "export", label: "Export note", shortcut: "", kind: "action", scope: "note", keywords: "download markdown backup" },
   { id: "help", label: "Help & shortcuts", shortcut: "?", kind: "action", scope: "global", keywords: "manual docs guide" },
+  { id: "onboarding", label: "Show editor hints", shortcut: "", kind: "action", scope: "note", keywords: "onboarding tour guide arrows" },
   { id: "theme", label: "Toggle theme", shortcut: "", kind: "action", scope: "global", keywords: "light dark appearance mode" },
   { id: "zen", label: "Toggle zen mode", shortcut: "⌘⇧Space", kind: "action", scope: "note", keywords: "focus distraction hide" },
   { id: "readmode", label: "Toggle read mode", shortcut: "⌘/", kind: "action", scope: "note", keywords: "preview render" },
@@ -399,6 +400,9 @@ export const CommandMenu = React.memo(function CommandMenu({
           break;
         }
         case "help": transitionPush(router, "/help"); break;
+        case "onboarding":
+          window.setTimeout(() => window.dispatchEvent(new CustomEvent("note:show-onboarding")), 80);
+          break;
         case "theme": { const d = document.documentElement.classList.contains("dark"); setTheme(d ? "light" : "dark"); break; }
         case "zen": setZenMode((p) => { const n = !p; persistZenMode(n); return n; }); break;
         case "readmode": window.dispatchEvent(new CustomEvent("note:readmode")); break;

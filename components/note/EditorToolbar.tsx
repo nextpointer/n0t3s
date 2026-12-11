@@ -463,6 +463,7 @@ export const EditorToolbar = memo(function EditorToolbar({
     <div
       role="toolbar"
       aria-label="Formatting toolbar"
+      data-onboarding="toolbar"
       data-mobile-visible={mobileVisible || undefined}
       onMouseDown={stopBlur}
       className="note-toolbar w-full px-2 py-1.5"

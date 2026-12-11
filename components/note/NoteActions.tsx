@@ -97,7 +97,10 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
         <span aria-hidden className="text-muted-foreground/60">·</span>
         <span>{stats.chars.toLocaleString()} chars</span>
       </div>
-      <div className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-1 md:px-0">
+      <div
+        data-onboarding="bottom-actions"
+        className="flex w-full flex-row items-center justify-between px-4 md:w-auto md:justify-end md:gap-1 md:px-0"
+      >
       {showToc && (
         <button
           type="button"

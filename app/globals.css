@@ -772,3 +772,50 @@ html[data-landing-intro] .landing-chrome {
     animation-duration: 1ms;
   }
 }
+
+/* First-visit editor onboarding annotations. */
+.onboarding-handwriting {
+  font-family: var(--font-inter), sans-serif;
+  font-style: italic;
+}
+
+@keyframes onboarding-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes onboarding-stroke-draw {
+  from {
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.onboarding-label {
+  animation: onboarding-label-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.onboarding-stroke {
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  animation: onboarding-stroke-draw 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-label {
+    animation: none;
+  }
+  .onboarding-stroke {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

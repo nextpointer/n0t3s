@@ -9,6 +9,7 @@ import { NoteTitle } from "@/components/note/NoteTitle";
 import { NoteContent } from "@/components/note/NoteContent";
 import { NoteActions } from "@/components/note/NoteActions";
 import { TableOfContents } from "@/components/note/TableOfContents";
+import { EditorOnboarding } from "@/components/note/EditorOnboarding";
 import { EditWithAIDialog } from "@/components/dialogs/EditWithAIDialog";
 import { DeleteDialog } from "@/components/dialogs/DeleteDialog";
 import { SavePromptDialog } from "@/components/dialogs/SavePromptDialog";
@@ -235,6 +236,9 @@ export default function Page() {
 
       {/* Table of contents: right rail on wide screens, sheet on phones */}
       <TableOfContents />
+
+      {/* First-visit editor hints */}
+      {!tooLarge && <EditorOnboarding />}
 
       {/* Modal dialogs */}
       <CommandMenu

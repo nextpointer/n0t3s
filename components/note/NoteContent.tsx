@@ -1381,6 +1381,7 @@ export const NoteContent = memo(
         <div
           ref={containerRef}
           data-preview-monochrome={previewColorsOn ? undefined : "true"}
+          data-onboarding="editor-area"
           className="note-editor-container note-editor-host relative flex-1 min-h-0"
           style={{
             width: "100%",
