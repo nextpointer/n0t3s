@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Inter, Space_Grotesk, Space_Mono } from "next/font/google";
-import { Toaster } from "react-hot-toast";
+import { AppToaster } from "@/components/AppToaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { Viewport } from "next";
 import { StorageInit } from "@/components/StorageInit";
@@ -162,24 +162,7 @@ export default function RootLayout({
             className={`flex h-[100dvh] w-full justify-center items-center flex-col gap-2 overflow-hidden ${sg.className} `}
           >
             {children}
-            <Toaster
-              position="bottom-center"
-              containerStyle={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
-              toastOptions={{
-                className: "text-sm",
-                style: {
-                  background: "var(--background)",
-                  color: "var(--foreground)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "14px",
-                },
-
-                iconTheme: {
-                  primary: "var(--foreground)",
-                  secondary: "var(--background)",
-                },
-              }}
-            />
+            <AppToaster />
           </main>
         </ThemeProvider>
       </body>
