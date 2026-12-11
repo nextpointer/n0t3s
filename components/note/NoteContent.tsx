@@ -15,6 +15,7 @@ import {
   aiEnabledAtom,
   checkUnsavedAtom,
   spellCheckAtom,
+  setLiveNoteStatsAtom,
   type ViewMode,
   type EditorFontFamily,
 } from "@/store/noteAtom";
@@ -473,6 +474,7 @@ export const NoteContent = memo(
     const syncToContent = useSetAtom(syncEditorToContentAtom);
     const externalContent = useAtomValue(contentAtom);
     const setContent = useSetAtom(contentAtom);
+    const setLiveStats = useSetAtom(setLiveNoteStatsAtom);
     const aiEnabled = useAtomValue(aiEnabledAtom);
     const checkUnsaved = useSetAtom(checkUnsavedAtom);
     const { executeAction } = UseAIActions();
@@ -566,6 +568,7 @@ export const NoteContent = memo(
           if (next != null) {
             contentRef.current = next;
             setContent(next);
+            setLiveStats(next);
             checkUnsaved();
           } else {
             const ta = editorRef.current?.textarea as HTMLTextAreaElement | undefined;
@@ -575,12 +578,13 @@ export const NoteContent = memo(
               const full = applyToSelection(sel, replacement);
               contentRef.current = full;
               setContent(full);
+              setLiveStats(full);
               checkUnsaved();
             }
           }
         }
       },
-      [closeCtxMenu, executeAction, setContent, checkUnsaved],
+      [closeCtxMenu, executeAction, setContent, checkUnsaved, setLiveStats],
     );
 
     useEffect(() => {
@@ -754,9 +758,10 @@ export const NoteContent = memo(
         }
         isTypingRef.current = true;
         contentRef.current = newValue;
+        setLiveStats(newValue);
         debouncedSync(newValue);
       },
-      [debouncedSync],
+      [debouncedSync, setLiveStats],
     );
 
     // Stable ref so init effect doesn't need handleChange in deps

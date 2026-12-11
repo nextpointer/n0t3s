@@ -197,6 +197,15 @@ export const titleAtom = atom<string>("");
  */
 export const contentAtom = atom<string>("");
 
+/** Live editor stats (updated on every keystroke for instant UI). */
+export const noteStatsAtom = atom({ words: 0, chars: 0 });
+
+export const setLiveNoteStatsAtom = atom(null, (_get, set, text: string) => {
+  const t = text || "";
+  const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+  set(noteStatsAtom, { words, chars: t.length });
+});
+
 // UI STATE ATOMS
 /**
  * Indicates if current note has unsaved changes
@@ -317,6 +326,11 @@ export const initializeNoteAtom = atom(null, (get, set, note: Note) => {
   // Initialize editing state
   set(titleAtom, note.title);
   set(contentAtom, note.content);
+  const t = note.content || "";
+  set(noteStatsAtom, {
+    words: t.trim() ? t.trim().split(/\s+/).length : 0,
+    chars: t.length,
+  });
 
   // Reset UI state
   set(unsavedAtom, false);
@@ -383,6 +397,11 @@ export const syncEditorToContentAtom = atom(
 
     // Update main content
     set(contentAtom, newContent);
+    const t = newContent || "";
+    set(noteStatsAtom, {
+      words: t.trim() ? t.trim().split(/\s+/).length : 0,
+      chars: t.length,
+    });
 
     // Check for unsaved changes
     const note = get(currentNoteAtom);

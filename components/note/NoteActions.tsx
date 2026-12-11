@@ -19,6 +19,7 @@ import {
   titleAtom,
   showTocAtom,
   tocOpenAtom,
+  noteStatsAtom,
 } from "@/store/noteAtom";
 import { SolarIcon } from "@/lib/icons";
 import { CopyIcon } from "@/components/icons/BrandIcons";
@@ -54,13 +55,8 @@ export const NoteActions = memo(function NoteActions({ save }: NoteActionsProps)
   const title = useAtomValue(titleAtom);
   const showToc = useAtomValue(showTocAtom);
   const tocOpen = useAtomValue(tocOpenAtom);
+  const stats = useAtomValue(noteStatsAtom);
   const [copyBusy, setCopyBusy] = useState(false);
-
-  const stats = useMemo(() => {
-    const t = content || "";
-    const words = t.trim() ? t.trim().split(/\s+/).length : 0;
-    return { words, chars: t.length };
-  }, [content]);
 
   const plainText = useMemo(() => getPlainText(content || ""), [content]);
   const copyAllowed = canCopyText(plainText);
